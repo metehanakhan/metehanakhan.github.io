@@ -6,27 +6,26 @@
 <title>Hohla Harita</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <style>
-  html, body, #map { margin: 0; height: 100%; width: 100%; background: #0E0C12; overflow: hidden; }
+  html, body, #map { margin: 0; height: 100%; width: 100%; background: #081116; overflow: hidden; }
   /* Harita verisi künyesi: küçük, hep görünür; dokununca uygulama dışında açılır (harita sayfası terk edilmez) */
   .kunye { position: absolute; left: 10px; bottom: calc(var(--alt, 0px) + 6px); z-index: 4; transition: opacity 0.8s ease; font: 500 9.5px system-ui, sans-serif; color: rgba(237, 232, 242, 0.42); background: rgba(14, 12, 18, 0.45); padding: 2px 7px; border-radius: 8px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 
-  /* Avatar iğnesi */
+  /* Kişi iğnesi: ince ışık halkalı yüz, altında ışığın yere değdiği nokta. Yerdeki noktanın ortası (76 px) konumun kendisidir. */
   .pin { z-index: 3; width: 74px; height: 96px; transform-origin: 50% 100%; cursor: pointer; }
-  .pin .halo { position: absolute; left: 50%; top: 37px; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: radial-gradient(circle, var(--c) 0%, transparent 70%); opacity: 0.55; animation: nabiz 2.4s ease-out infinite; }
-  .pin .disk { position: absolute; left: 50%; top: 37px; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: conic-gradient(from 210deg, var(--c), #FFFFFF 40%, var(--c) 75%); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
-  .pin .yuz { width: 100%; height: 100%; border-radius: 50%; background: #1B1820 center 18% / 128% no-repeat; display: flex; align-items: center; justify-content: center; font: 700 22px system-ui, sans-serif; color: #EDE8F2; overflow: hidden; }
-  .pin .ucu { position: absolute; left: 50%; top: 66px; width: 0; height: 0; margin-left: -7px; border: 7px solid transparent; border-top: 10px solid var(--c); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); }
-  .pin .ad { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); white-space: nowrap; padding: 3px 9px; border-radius: 10px; font: 600 11.5px system-ui, sans-serif; color: #EDE8F2; background: rgba(20, 17, 26, 0.82); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(6px); }
-  .pin .rozet { position: absolute; right: 2px; top: 6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #F2A65A; color: #1A1210; font: 700 11px system-ui, sans-serif; display: none; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
-  .pin.yolda .rozet { display: flex; }
-  .pin .yuz.emoji { font-size: 32px; background: radial-gradient(circle at 50% 35%, #2C2636, #17141C); }
+  .pin .halo { position: absolute; left: 50%; top: 31px; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 60%, transparent) 0%, transparent 66%); opacity: 0.6; animation: nefesal 4.2s ease-in-out infinite; }
+  .pin .disk { position: absolute; left: 50%; top: 31px; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; padding: 2.5px; box-sizing: border-box; background: var(--c); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); }
+  .pin .yuz { width: 100%; height: 100%; border-radius: 50%; background: #131D22 center 18% / 128% no-repeat; display: flex; align-items: center; justify-content: center; font: 500 23px system-ui, sans-serif; color: #EAF0F1; overflow: hidden; }
+  .pin .sap { position: absolute; left: 50%; top: 61px; width: 2px; height: 14px; margin-left: -1px; background: linear-gradient(to bottom, var(--c), color-mix(in srgb, var(--c) 35%, transparent)); }
+  .pin .yere, .kavus .yere { position: absolute; left: 50%; top: 72px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 55%, transparent), 0 0 16px 6px color-mix(in srgb, var(--c) 55%, transparent); }
+  .pin .ad { position: absolute; left: 50%; top: 87px; transform: translateX(-50%); white-space: nowrap; padding: 2px 9px 3px; border-radius: 11px; font: 600 11.5px system-ui, sans-serif; color: #EAF0F1; background: rgba(9, 16, 20, 0.78); }
+  .pin.yolda .ad { color: var(--c); }
+  .pin .yuz.emoji { font-size: 32px; background: radial-gradient(circle at 50% 35%, #24343B, #0F181C); }
   .pin .yuz.karakter, .kavus .yuz.karakter { background: none; }
   .yuz.karakter { position: relative; }
   .yuz.karakter svg { width: 100%; height: 100%; display: block; }
   .yuz.karakter .rozet-resim { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; object-fit: contain; }
-  .kavus .yuz.emoji { font-size: 30px; background: radial-gradient(circle at 50% 35%, #2C2636, #17141C); }
-  .pin .hal { position: absolute; left: 50%; bottom: 98px; transform: translateX(-50%); display: none; align-items: center; gap: 5px; max-width: 150px; padding: 4px 10px 4px 6px; border-radius: 16px; background: rgba(250, 246, 240, 0.96); color: #1A1210; font: 650 12px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
-  .pin .hal::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: rgba(250, 246, 240, 0.96); }
+  .kavus .yuz.emoji { font-size: 32px; background: radial-gradient(circle at 50% 35%, #24343B, #0F181C); }
+  .pin .hal { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); display: none; align-items: center; gap: 5px; max-width: 160px; padding: 4px 11px 4px 7px; border-radius: 15px; background: rgba(9, 16, 20, 0.88); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); color: #EAF0F1; font: 600 12px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
   .pin .hal .he { font-size: 17px; line-height: 1; display: inline-block; animation: zipla 1.8s ease-in-out infinite; }
   .pin .hal .hy { overflow: hidden; text-overflow: ellipsis; }
   .pin.halli .hal { display: flex; animation: belir 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
@@ -46,69 +45,103 @@
   .ara { z-index: 1; display: flex; flex-direction: column; align-items: center; }
   .ara .kafa { width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #F2A65A; box-shadow: 0 6px 14px rgba(0,0,0,0.5), 0 0 18px rgba(242,166,90,0.6); display: flex; align-items: center; justify-content: center; animation: dus 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
   .ara .kafa i { width: 12px; height: 12px; border-radius: 50%; background: #1A1210; }
-  .ara .ad { margin-top: 8px; padding: 3px 9px; border-radius: 10px; font: 600 11.5px system-ui, sans-serif; color: #EDE8F2; background: rgba(20, 17, 26, 0.88); border: 1px solid rgba(242,166,90,0.5); white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+  .ara .ad { margin-top: 8px; padding: 3px 9px; border-radius: 10px; font: 600 11.5px system-ui, sans-serif; color: #EDE8F2; background: rgba(9, 16, 20, 0.86); border: 1px solid rgba(242,166,90,0.5); white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
   @keyframes dus { from { transform: translateY(-30px) rotate(-45deg); opacity: 0; } to { transform: translateY(0) rotate(-45deg); opacity: 1; } }
   .pin.sis .disk { filter: blur(0.6px) saturate(0.6); }
-  .pin.sis .halo { background: radial-gradient(circle, rgba(200, 200, 220, 0.7) 0%, transparent 70%); animation-duration: 4s; }
+  .pin.sis .halo { background: radial-gradient(circle, rgba(200, 212, 220, 0.7) 0%, transparent 70%); animation-duration: 6s; }
   .pin.eski .disk { filter: grayscale(0.65) brightness(0.8); }
-  .pin.eski .halo { animation: none; opacity: 0.18; }
-  @keyframes nabiz { 0% { transform: scale(0.75); opacity: 0.6; } 100% { transform: scale(1.9); opacity: 0; } }
+  .pin.eski .halo { animation: none; opacity: 0.15; }
+  @keyframes nefesal { 0%, 100% { opacity: 0.38; } 50% { opacity: 0.78; } }
 
   /* Yer etiketi */
-  .yer { z-index: 1; display: flex; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; border-radius: 14px; background: rgba(20, 17, 26, 0.86); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); color: #EDE8F2; font: 600 11.5px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
-  .yer .em { width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 25%, transparent); font-size: 13px; }
-  .yer .yad { display: flex; flex-direction: column; line-height: 1.15; }
-  .yer small { font-weight: 500; font-size: 10.5px; color: rgba(237, 232, 242, 0.7); }
-  .yer.icerde { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent); }
+  .yer { z-index: 1; display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 16px; background: rgba(9, 16, 20, 0.84); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); color: #EAF0F1; font: 600 11.5px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+  .yer .em { width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 20%, transparent); font-size: 13px; }
+  .yer .yad { display: flex; flex-direction: column; line-height: 1.2; }
+  .yer small { font-weight: 500; font-size: 10.5px; color: rgba(234, 240, 241, 0.66); }
+  .yer.icerde { border-color: var(--c); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent); }
+  .birlikte .yer.icerde { display: none; }
   /* Mekân önerisi */
-  .mekan { z-index: 1; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 12px; background: rgba(20, 17, 26, 0.88); border: 1px solid rgba(242, 166, 90, 0.5); color: #EDE8F2; font: 600 11px system-ui, sans-serif; white-space: nowrap; }
+  .mekan { z-index: 1; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 11px 4px 6px; border-radius: 15px; background: rgba(9, 16, 20, 0.86); border: 1px solid rgba(242, 166, 90, 0.5); color: #EAF0F1; font: 600 11.5px system-ui, sans-serif; white-space: nowrap; }
   .mekan span { font-size: 14px; }
   .mekan b { font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-  /* Anı iğnesi */
+  /* Anı iğnesi: haritaya bırakılmış küçük bir fotoğraf */
   .ani { z-index: 2; width: 52px; height: 62px; cursor: pointer; }
-  .ani .foto { width: 52px; height: 52px; border-radius: 14px; border: 3px solid #F2C46A; box-sizing: border-box; background: #2A2338 center / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 14px rgba(242, 196, 106, 0.45); transform: rotate(-4deg); }
-  .ani .ucu { position: absolute; left: 50%; bottom: 0; margin-left: -6px; border: 6px solid transparent; border-top: 9px solid #F2C46A; }
-  /* Uzaktan bakınca (şehir ölçeği) anılar küçük rozet, yer etiketleri tek satır: kişi iğnelerini örtmesin */
-  .uzak .ani { width: 28px; height: 36px; }
-  .uzak .ani .foto { width: 28px; height: 28px; border-width: 2px; border-radius: 9px; font-size: 13px; }
-  .uzak .ani .ucu { margin-left: -4px; border-width: 4px; border-top-width: 6px; }
-  .uzak .yer small { display: none; }
+  .ani .foto { width: 52px; height: 52px; border-radius: 16px; border: 2px solid #F2D09A; box-sizing: border-box; background: #1A262B center / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 16px rgba(242, 208, 154, 0.3); }
+  .ani .ucu { position: absolute; left: 50%; bottom: 1px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #F2D09A; box-shadow: 0 0 8px 2px rgba(242, 208, 154, 0.5); }
+  /* Uzaktan bakınca (şehir ölçeği) anılar küçük birer ışık, yerler yalnız simge: kişi iğnelerini örtmesin */
+  .uzak .ani { width: 26px; height: 34px; }
+  .uzak .ani .foto { width: 26px; height: 26px; border-width: 1.5px; border-radius: 9px; font-size: 12px; }
+  .uzak .ani .ucu { width: 4px; height: 4px; margin-left: -2px; }
+  .uzak .yer { padding: 2px; border-radius: 15px; }
+  .uzak .yer .yad { display: none; }
+  /* Semt adları (harita.js semtYaz): iğnelerin altında durur, yer değiştirince süzülür, yer yoksa söner. Halesi zeminin rengidir. */
+  .semt { z-index: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .semt span { display: block; white-space: nowrap; font: 600 14px/1.15 system-ui, sans-serif; color: var(--semt, #C3CFD2); text-shadow: 0 0 2px var(--kara, #081116), 0 0 2px var(--kara, #081116), 0 0 3px var(--kara, #081116), 0 0 5px var(--kara, #081116); transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .semt.kucuk span { color: var(--semt-kucuk, #9FADB1); }
+  .semt[data-hal="gizli"] span { transition: none; }
+  /* Yeri dolu olan küçülür ya da çekilir (harita.js ayikla): etiketler üst üste binmez, yaklaşınca geri gelir */
+  .yer, .ani, .mekan, .ara, .orta { transition: opacity 0.22s ease; }
+  [data-hal="gizli"] { opacity: 0 !important; pointer-events: none; }
+  .yer[data-hal="simge"] { padding: 2px; border-radius: 15px; }
+  .yer[data-hal="simge"] .yad, .mekan[data-hal="simge"] b, .ara[data-hal="sade"] .ad { display: none; }
+  .mekan[data-hal="simge"] { padding: 4px 6px; }
+  .ani[data-hal="kucuk"] { width: 26px; height: 34px; }
+  .ani[data-hal="kucuk"] .foto { width: 26px; height: 26px; border-width: 1.5px; border-radius: 9px; font-size: 12px; }
+  .ani[data-hal="kucuk"] .ucu { width: 4px; height: 4px; margin-left: -2px; }
+  .ani[data-hal="nokta"] { width: 26px; height: 16px; }
+  .ani[data-hal="nokta"] .foto { display: none; }
+  .ani[data-hal="nokta"] .ucu { width: 9px; height: 9px; margin-left: -4.5px; bottom: 0; }
   .uzak .orta { font-size: 11.5px; padding: 4px 9px; }
   /* Haritadan seçim nişangâhı */
   .nisan { display: none; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; z-index: 5; }
   .nisan i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #F2A65A; box-shadow: 0 0 0 4px rgba(242, 166, 90, 0.25); }
   .nisan i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #F2A65A; }
 
-  /* Ortadaki mesafe etiketi */
-  .orta { padding: 6px 12px; border-radius: 14px; font: 600 12.5px system-ui, sans-serif; color: #EDE8F2; background: rgba(20, 17, 26, 0.86); border: 1px solid rgba(232, 121, 166, 0.45); box-shadow: 0 0 18px rgba(232, 121, 166, 0.35); white-space: nowrap; cursor: pointer; }
+  /* Aradaki çizginin ortası: atan küçük bir kalp (eski uygulama sürümlerinde mesafe etiketi) */
+  .orta { padding: 6px 12px; border-radius: 14px; font: 600 12.5px system-ui, sans-serif; color: #EAF0F1; background: rgba(9, 16, 20, 0.86); border: 1px solid rgba(232, 121, 166, 0.45); white-space: nowrap; cursor: pointer; }
   .orta b { color: #F2A65A; font-weight: 700; }
+  .orta.kalpli, .uzak .orta.kalpli { z-index: 2; width: 44px; height: 44px; padding: 0; box-sizing: border-box; border: 0; display: flex; align-items: center; justify-content: center; background: none; }
+  .orta.kalpli svg { width: 23px; height: 23px; display: block; filter: drop-shadow(0 1px 3px rgba(9, 16, 20, 0.9)) drop-shadow(0 0 8px rgba(240, 127, 174, 0.7)); animation: kalpat 3.4s ease-in-out infinite; }
 
-  /* Kavuşma: iki portre iç içe ve kalpler */
-  .kavus { width: 120px; height: 100px; }
-  .kavus .disk { position: absolute; top: 10px; width: 62px; height: 62px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: linear-gradient(135deg, #F2A65A, #E879A6); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); }
-  .kavus .disk:first-child { left: 10px; } .kavus .disk:nth-child(2) { left: 48px; }
-  .kavus .yuz { width: 100%; height: 100%; border-radius: 50%; background: #1B1820 center 18% / 128% no-repeat; display: flex; align-items: center; justify-content: center; font: 700 22px system-ui; color: #EDE8F2; }
-  .kavus .kalp { position: absolute; left: 50%; top: 0; font-size: 18px; animation: kalp 2.2s ease-in infinite; opacity: 0; }
-  @keyframes kalp { 0% { transform: translate(-50%, 30px) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -30px) scale(1.1); opacity: 0; } }
+  /* Kavuşma: iki yüz iç içe, tek ışık */
+  .kavus { --c: #F0A080; z-index: 3; width: 150px; height: 112px; cursor: pointer; }
+  .kavus .isik { position: absolute; left: -35px; top: -62px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 186, 120, 0.5) 0%, rgba(240, 127, 174, 0.2) 45%, transparent 68%); animation: nefesal 5s ease-in-out infinite; }
+  .kavus .disk { position: absolute; top: 18px; width: 66px; height: 66px; border-radius: 50%; padding: 2.5px; box-sizing: border-box; background: #F2A65A; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
+  .kavus .disk:nth-child(2) { left: 18px; } .kavus .disk:nth-child(3) { left: 66px; background: #E879A6; }
+  .kavus .yuz { width: 100%; height: 100%; border-radius: 50%; background: #131D22 center 18% / 128% no-repeat; display: flex; align-items: center; justify-content: center; font: 500 24px system-ui, sans-serif; color: #EAF0F1; overflow: hidden; }
+  .kavus .kalp { position: absolute; left: 50%; top: 0; width: 24px; height: 24px; margin-left: -12px; }
+  .kavus .kalp svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 0 8px rgba(240, 127, 174, 0.8)); animation: kalpat 3.4s ease-in-out infinite; }
+  .kavus .yere { top: 96px; }
+  /* Hareketi azalt açıksa hiçbir şey kıpırdamaz */
+  @media (prefers-reduced-motion: reduce) { .pin *, .kavus *, .orta *, .ara * { animation: none !important; } .pin.halli .hal { opacity: 1; } .semt, .semt span { transition: none; } }
 </style>
 </head>
 <body>
 <div id="map"></div>
 <script>
   // MapLibre: önce jsdelivr, olmazsa unpkg; ikisi de olmazsa uygulamaya haber ver
+  function bildir() {
+    var m = { source: 'hohla-harita', type: 'hata' };
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m));
+    else if (window.parent !== window) window.parent.postMessage(m, '*');
+  }
   (function yukle(kaynaklar) {
-    if (!kaynaklar.length) {
-      var m = { source: 'hohla-harita', type: 'hata' };
-      if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m));
-      else if (window.parent !== window) window.parent.postMessage(m, '*');
-      return;
-    }
+    if (!kaynaklar.length) return bildir();
     var s = document.createElement('script');
     s.src = kaynaklar[0];
     s.onload = function () {
-      var h = document.createElement('script');
-      h.src = './harita.js?v=hata3'; // servis çalışanı ?v= dosyaları kalıcı saklar: harita.js değişince bunu değiştir
-      document.body.appendChild(h);
+      // Servis çalışanı ?v= dosyaları kalıcı saklar: harita.js ya da kadraj.js değişince bunu değiştir
+      var sira = ['./kadraj.js?v=gece3', './harita.js?v=gece3'];
+      (function sonraki() {
+        if (!sira.length) return;
+        var h = document.createElement('script');
+        h.src = sira.shift();
+        h.onload = sonraki;
+        h.onerror = function () {
+          bildir();
+        };
+        document.body.appendChild(h);
+      })();
     };
     s.onerror = function () {
       s.remove();

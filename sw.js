@@ -10,7 +10,7 @@
  *    özetsiz dosyalar önce ağdan istenir; ağ yoksa son iyi kopya açılır. Böylece yeni sürüm
  *    hiçbir zaman eski kopyanın arkasında kalmaz.
  */
-const SURUM = 'hohla-v1';
+const SURUM = 'hohla-v2';
 const KALICI = `${SURUM}-kalici`; // özetli dosyalar: içerik değişmez
 const YEDEK = `${SURUM}-yedek`; // ağ yokken kullanılacak son iyi kopyalar
 const GELISTIRME = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
@@ -121,14 +121,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(onceAg(istek, '/', 4000));
     return;
   }
-  // Çizim motoru (canvaskit.wasm, 8 MB, adında özet yok): önce ağ, ama ağ 3 sn'de cevap vermezse son iyi kopya.
+  // Sürüm numaralı varlıklar (avatar ?v=55, çizim motoru ?v=<özet> gibi): adres değişmedikçe içerik de değişmez
+  const surumlu = /(^|&)v=/.test(url.search.slice(1));
+  // Çizim motoru (canvaskit.wasm, 8 MB) adresinde özet yoksa: önce ağ, ama ağ 3 sn'de cevap vermezse son iyi kopya.
   // Eskiden zaman aşımı yoktu: zayıf ağda (metro) açılış bu dosyayı bekleyip asılı kalıyordu.
-  if (url.pathname === '/canvaskit.wasm') {
+  if (url.pathname === '/canvaskit.wasm' && !surumlu) {
     event.respondWith(onceAg(istek, null, 3000));
     return;
   }
-  // Sürüm numaralı varlıklar (avatar ?v=55 gibi): adres değişmedikçe içerik de değişmez
-  const surumlu = /(^|&)v=/.test(url.search.slice(1));
+  // Özetli adrese geçildi: eski yayından kalan özetsiz kopya (8 MB) depoda durmasın
+  if (url.pathname === '/canvaskit.wasm') event.waitUntil(caches.open(YEDEK).then((c) => c.delete('/canvaskit.wasm')).catch(() => {}));
   event.respondWith(ozetli(url.pathname) || surumlu ? onceOnbellek(istek) : onceAg(istek));
 });
 

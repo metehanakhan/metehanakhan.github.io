@@ -5,6 +5,9 @@
   const STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
   const BEN = '#F2A65A';
   const O = '#E879A6';
+  // Altlığın renkleri: uygulama seçili temayı yollar (HaritaDurum.tema); yollamıyorsa (eski sürüm) gece penceresi renkleri
+  let tema = { derin: '#0A161B', sis: '#D7E3E5', lamba: '#FFB45E' };
+  const KALP = '<svg viewBox="0 0 24 24"><defs><linearGradient id="kalp-renk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#F07FAE"/></linearGradient></defs><path fill="url(#kalp-renk)" d="M12 20.6C5.8 16 2.6 12.6 2.6 8.8 2.6 6 4.8 3.9 7.4 3.9c1.8 0 3.5 1 4.6 2.7 1.1-1.7 2.8-2.7 4.6-2.7 2.6 0 4.8 2.1 4.8 4.9 0 3.8-3.2 7.2-9.4 11.8z"/></svg>';
   const q = new URLSearchParams(location.search);
   let alt = Number(q.get('alt') || 260); // alttaki kartın yüksekliği (px)
   let ust = Number(q.get('ust') || 110);
@@ -105,6 +108,8 @@
   let unionMarker = null;
   let araMarker = null;
   let rotaVeri = null;
+  let bagCizgi = []; // aradaki kavis [[boylam, enlem], …]
+  let rotaCizgi = []; // çizilen rotalar
   let rotaOdak = null; // sığdırılan rota çizgisi (önizleme açıkken)
 
   // Harita künyesi (OpenStreetMap lisansı gereği görünür kalır); dokununca uygulama dışında açılır
@@ -147,14 +152,70 @@
       if (l.type !== 'symbol' || !l.layout || !l.layout['text-field']) continue;
       if (!(l.id in asilBoyut)) {
         asilBoyut[l.id] = map.getLayoutProperty(l.id, 'text-size') ?? 16;
-        const yerAdi = /place|city|town|village|suburb|country|state/.test(l.id);
-        map.setPaintProperty(l.id, 'text-color', yerAdi ? '#E2DCEA' : '#B9B2C6');
-        map.setPaintProperty(l.id, 'text-halo-color', 'rgba(10, 9, 14, 0.92)');
-        map.setPaintProperty(l.id, 'text-halo-width', 1.6);
       }
       map.setLayoutProperty(l.id, 'text-size', carp(asilBoyut[l.id], yaziKat));
     }
   }
+
+  // Altlık uygulamanın gecesine bürünür: koyu cam gibi kara, derin su, sodyum lambalarıyla ışıyan ana yollar.
+  // Karolar ve stil dosyası aynı (yeni istek yok), yalnızca katmanların boyası değişir. Stil değişirse
+  // tanınmayan katman olduğu gibi kalır.
+  const say = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const kar = (a, b, t) => {
+    const A = say(a);
+    const B = say(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  };
+  function boya() {
+    const kara = kar(tema.derin, '#05080B', 0.35);
+    const su = kar(kar(tema.derin, '#2A7388', 0.3), tema.sis, 0.02);
+    const yaz = (id, k, v) => {
+      try {
+        map.setPaintProperty(id, k, v);
+      } catch (e) {
+        // bu katmanda o boya yok
+      }
+    };
+    for (const l of map.getStyle().layers) {
+      const id = l.id;
+      if (/^(hohla|bag|rota|yer-|dogruluk|secim)/.test(id)) continue;
+      if (l.type === 'background') yaz(id, 'background-color', kara);
+      else if (l.type === 'fill') {
+        if (/shadow/.test(id)) continue;
+        if (/water|ocean|sea/.test(id)) yaz(id, 'fill-color', su);
+        else if (/park|reserve|wood|grass|forest/.test(id)) yaz(id, 'fill-color', kar(kara, '#2F6B52', 0.24));
+        else if (/building/.test(id)) yaz(id, 'fill-color', kar(kara, tema.sis, 0.05));
+        else if (/land/.test(id)) yaz(id, 'fill-color', kara);
+      } else if (l.type === 'line') {
+        if (/waterway/.test(id)) yaz(id, 'line-color', su);
+        else if (/case/.test(id)) yaz(id, 'line-color', kar(kara, '#000000', 0.35));
+        else if (/mot|trunk/.test(id)) yaz(id, 'line-color', kar(kara, tema.lamba, 0.42));
+        else if (/pri/.test(id)) yaz(id, 'line-color', kar(kara, tema.lamba, 0.27));
+        else if (/sec/.test(id)) yaz(id, 'line-color', kar(kara, tema.lamba, 0.16));
+        else if (/road|minor|service|path|bridge|tunnel|rail/.test(id)) yaz(id, 'line-color', kar(kara, tema.sis, 0.1));
+      } else if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
+        const suAdi = /water|ocean|sea|lake/.test(id);
+        const yerAdi = /place|city|town|village|suburb|country|state/.test(id);
+        yaz(id, 'text-color', suAdi ? kar(su, tema.sis, 0.42) : yerAdi ? kar(tema.sis, kara, 0.12) : kar(tema.sis, kara, 0.38));
+        yaz(id, 'text-halo-color', kara);
+        yaz(id, 'text-halo-width', 1.6);
+      }
+    }
+    if (map.getLayer('hohla-bina')) yaz('hohla-bina', 'fill-extrusion-color', ['interpolate', ['linear'], ['zoom'], 14, kar(kara, tema.sis, 0.07), 17, kar(kara, tema.sis, 0.15)]);
+    document.body.style.background = kara;
+    const kok = document.documentElement.style;
+    kok.setProperty('--kara', kara);
+    kok.setProperty('--semt', kar(tema.sis, kara, 0.12));
+    kok.setProperty('--semt-kucuk', kar(tema.sis, kara, 0.3));
+  }
+  function temaUygula(t) {
+    const y = { derin: renk(t && t.derin), sis: renk(t && t.sis), lamba: renk(t && t.lamba) };
+    if (!y.derin || !y.sis || !y.lamba) return;
+    if (y.derin === tema.derin && y.sis === tema.sis && y.lamba === tema.lamba) return;
+    tema = y;
+    if (ready) boya();
+  }
+
   let ayar = { yazi: 1.25, bina: true, egim: true };
   function ayarUygula(a) {
     if (!a) return;
@@ -173,10 +234,12 @@
   map.once('style.load', () => {
     try {
       okunur();
+      boya();
     } catch (e) {
       // stil farklıysa varsayılan etiketlerle devam
     }
-    // 3D binalar: koyu, hafif mor tonlu; yakınlaştıkça yükselir
+    semtKur();
+    // 3D binalar: gecenin renginde (bkz. boya); yakınlaştıkça yükselir
     try {
       const src = Object.keys(map.getStyle().sources).find((k) => map.getStyle().sources[k].type === 'vector');
       if (src) {
@@ -187,7 +250,7 @@
           'source-layer': 'building',
           minzoom: 13.5,
           paint: {
-            'fill-extrusion-color': ['interpolate', ['linear'], ['zoom'], 14, '#1A1724', 17, '#2A2338'],
+            'fill-extrusion-color': ['interpolate', ['linear'], ['zoom'], 14, '#16232A', 17, '#1E2F37'],
             'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 15, ['coalesce', ['get', 'render_height'], 10]],
             'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
             'fill-extrusion-opacity': 0.85,
@@ -197,21 +260,21 @@
     } catch (e) {
       // binalar olmasa da harita çalışır
     }
-    // Aradaki bağ: geniş yumuşak ışık + ince akan çizgi
+    // Aradaki bağ: geniş yumuşak ışık + ince, kesintisiz ışık teli
     map.addSource('bag', { type: 'geojson', lineMetrics: true, data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({
       id: 'bag-isik',
       type: 'line',
       source: 'bag',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-width': 14, 'line-blur': 10, 'line-opacity': 0.55, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, BEN, 1, O] },
+      paint: { 'line-width': 20, 'line-blur': 15, 'line-opacity': 0.5, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, BEN, 1, O] },
     });
     map.addLayer({
       id: 'bag',
       type: 'line',
       source: 'bag',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-width': 3, 'line-dasharray': [1, 1.6], 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, BEN, 1, O] },
+      paint: { 'line-width': 2.6, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, BEN, 1, O] },
     });
     // Rotalar: benim (turuncu) ve onun yolculuğu (pembe); geniş ışık + koyu kenar + parlak çekirdek
     map.addSource('rota', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -231,6 +294,18 @@
     map.addSource('secim', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'secim-dolgu', type: 'fill', source: 'secim', paint: { 'fill-color': '#F2A65A', 'fill-opacity': 0.18 } });
     map.addLayer({ id: 'secim-kenar', type: 'line', source: 'secim', paint: { 'line-color': '#F2A65A', 'line-width': 2 } });
+    // Haritanın kendi yazıları (sokak, deniz…) iğnelerin, adların ve çizginin altında kalmasın: onların yerinde görünmez
+    // birer simge durur, harita yazılarını onlara değmeyecek şekilde yerleştirir (en üst katman önce yer kapar)
+    try {
+      const engel = { 'icon-allow-overlap': true, 'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport' };
+      for (const id of ['bag', 'rota']) {
+        map.addLayer({ id: 'hohla-engel-' + id, type: 'symbol', source: id, layout: { ...engel, 'symbol-placement': 'line', 'symbol-spacing': 14, 'icon-image': bosResim(12, 12) } });
+      }
+      map.addSource('engel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'hohla-engel', type: 'symbol', source: 'engel', layout: { ...engel, 'icon-image': ['get', 'resim'], 'icon-offset': ['get', 'kay'] } });
+    } catch (e) {
+      // simge eklenemezse yalnız yazılar iğnenin altından geçer
+    }
     ready = true;
     if (rotaVeri) window.hohlaHarita.rota({ ...rotaVeri, sigdir: false });
     ayarUygula({});
@@ -267,7 +342,7 @@
     const el = document.createElement('div');
     el.className = 'pin';
     el.style.setProperty('--c', color);
-    el.innerHTML = '<div class="hal"><span class="he"></span><span class="hy"></span></div><div class="halo"></div><div class="disk"><div class="yuz"></div></div><div class="ucu"></div><div class="ad"></div><div class="rozet">🚗</div>';
+    el.innerHTML = '<div class="hal"><span class="he"></span><span class="hy"></span></div><div class="halo"></div><div class="disk"><div class="yuz"></div></div><div class="sap"></div><div class="yere"></div><div class="ad"></div>';
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       post('dokun', { kim });
@@ -291,11 +366,11 @@
         el.classList.add('halli');
       }
     }
-    el.querySelector('.ad').textContent = p.etiket || p.ad || '';
+    const ad = String(p.etiket || p.ad || '');
+    el.querySelector('.ad').textContent = p.yolda && p.eta ? `${ad.split(' · ')[0]} · yolda, ${p.eta}` : ad;
     el.classList.toggle('yolda', !!p.yolda);
     el.classList.toggle('sis', !!p.sis);
     el.classList.toggle('eski', !!p.eski);
-    el.querySelector('.rozet').textContent = p.yolda ? (p.eta ? `🚗 ${p.eta}` : '🚗') : '';
   }
 
   // Metre yarıçaplı çember (çokgen)
@@ -418,6 +493,7 @@
     const ben = state.ben && state.ben.lat != null ? state.ben : null;
     const o = state.o && state.o.lat != null ? state.o : null;
     const together = ben && o && km(ben, o) < 0.15;
+    document.body.classList.toggle('birlikte', !!together);
     // Belirsizlik çemberi: 30 m'den dar ölçümde çizilmez (iğnenin altında kalır), 5 km'den geniş çizilmez
     const belirsiz = [];
     for (const [p, renk] of [[ben, BEN], [o, O]]) {
@@ -448,9 +524,9 @@
       if (!unionMarker) {
         const el = document.createElement('div');
         el.className = 'kavus';
-        el.innerHTML = '<div class="disk"><div class="yuz"></div></div><div class="disk"><div class="yuz"></div></div>' + [0, 0.7, 1.4].map((d) => `<div class="kalp" style="animation-delay:${d}s">💗</div>`).join('');
+        el.innerHTML = '<div class="isik"></div><div class="disk"><div class="yuz"></div></div><div class="disk"><div class="yuz"></div></div><div class="kalp">' + KALP + '</div><div class="yere"></div>';
         el.addEventListener('click', () => post('dokun', { kim: 'ikimiz' }));
-        unionMarker = new maplibregl.Marker({ element: el, anchor: 'bottom' });
+        unionMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 8] });
       }
       const els = unionMarker.getElement().querySelectorAll('.yuz');
       [ben, o].forEach((p, i) => yuzDoldur(els[i], p));
@@ -461,16 +537,25 @@
     }
     // Bağ ve ortadaki etiket
     const src = map.getSource('bag');
-    if (ben && o && !together) {
-      src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: arc([ben.lng, ben.lat], [o.lng, o.lat]) }, properties: {} });
+    bagCizgi = ben && o && !together ? arc([ben.lng, ben.lat], [o.lng, o.lat]) : [];
+    if (bagCizgi.length) {
+      src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: bagCizgi }, properties: {} });
       if (!midMarker) {
         const el = document.createElement('div');
         el.className = 'orta';
         el.addEventListener('click', () => post('dokun', { kim: 'orta' }));
         midMarker = new maplibregl.Marker({ element: el });
       }
-      const mid = arc([ben.lng, ben.lat], [o.lng, o.lat])[24];
-      midMarker.getElement().innerHTML = state.ortaYazi || '';
+      const mid = bagCizgi[24];
+      // Yeni uygulama mesafeyi başlıkta büyük yazar: çizginin ortasında yalnız küçük bir kalp atar.
+      // Eski sürümler başlıksızdır, onlarda etiket eskisi gibi mesafeyi gösterir.
+      const el = midMarker.getElement();
+      const icerik = state.kalp ? KALP : state.ortaYazi || '';
+      if (el.dataset.k !== icerik) {
+        el.dataset.k = icerik;
+        el.classList.toggle('kalpli', !!state.kalp);
+        el.innerHTML = icerik;
+      }
       midMarker.setLngLat(mid).addTo(map);
       ortaGoster();
     } else {
@@ -481,18 +566,333 @@
       }
     }
     if (fit) frame(true);
+    ayikla();
   }
+
+  // ---------- üst üste binmesin (hesap: kadraj.js yerles) ----------
+  const bosResimler = new Set();
+  /** Görünmez, yalnız yer tutan simge (boylar 8'in katına yuvarlanır ki az sayıda resim yetsin) */
+  function bosResim(w, h) {
+    const [W, H] = [w, h].map((v) => Math.max(8, Math.ceil(v / 8) * 8));
+    const ad = `hohla-bos-${W}x${H}`;
+    if (!bosResimler.has(ad)) {
+      map.addImage(ad, { width: W, height: H, data: new Uint8Array(W * H * 4) });
+      bosResimler.add(ad);
+    }
+    return ad;
+  }
+  let engelIz = '';
+  /** Dolu yerler { p: konum, k: [sol, ust, sag, alt] } haritaya bildirilir; değişmediyse harita boşuna yeniden dizilmez */
+  function engelle(dolu) {
+    const src = map.getSource('engel');
+    if (!src) return;
+    const f = dolu.map(({ p, k }) => ({
+      type: 'Feature',
+      properties: { resim: bosResim(k[2] - k[0], k[3] - k[1]), kay: [Math.round((k[0] + k[2]) / 2), Math.round((k[1] + k[3]) / 2)] },
+      geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+    }));
+    const iz = JSON.stringify(f);
+    // Gezerken simgeler yerinde kalır (konumları coğrafi), durunca tazelenir
+    if (iz === engelIz || (hareket && engelIz)) return;
+    engelIz = iz;
+    src.setData({ type: 'FeatureCollection', features: f });
+  }
+  const genislik = (yazi, punto) => String(yazi || '').length * punto * 0.56;
+  /** Kişiler, aranan yer, bulunulan yer, öneriler, yerler, anılar, kalp: bu sırayla yer kapar */
+  function ayikla() {
+    if (!ready) return;
+    const uzak = map.getZoom() < 13;
+    const list = [];
+    const ekle = (mk, id, haller, sabit) => {
+      const p = map.project(mk.getLngLat());
+      list.push({ id, x: p.x, y: p.y, haller, sabit, mk });
+    };
+    for (const kim of ['ben', 'o']) {
+      const mk = markers[kim];
+      if (!mk) continue;
+      const el = mk.getElement();
+      const ad = genislik(el.querySelector('.ad').textContent, 11.5) / 2 + 9;
+      const k = [[-30, -76, 30, 6], [-ad, 9, ad, 31]];
+      if (el.classList.contains('halli')) {
+        const b = Math.min(80, genislik(el.querySelector('.hy').textContent, 12) / 2 + 22);
+        k.push([-b, -116, b, -82]);
+      }
+      ekle(mk, kim, [{ ad: 'tam', k }], true);
+    }
+    if (unionMarker) ekle(unionMarker, 'kavus', [{ ad: 'tam', k: [[-60, -88, 60, 6]] }], true);
+    if (araMarker) {
+      // Hedef sevgilinin yanıysa iğnesi zaten orada: ikinci bir etiket okunmaz karışıklık yapar
+      const ad = Math.min(90, genislik(araMarker.getElement().querySelector('.ad').textContent, 11.5) / 2 + 10);
+      ekle(araMarker, 'ara', [{ ad: 'tam', k: [[-17, -40, 17, 2], [-ad, 4, ad, 26]] }, { ad: 'sade', k: [[-17, -40, 17, 2]] }]);
+    }
+    const yerler = ((state && state.yerler) || []).slice().sort((a, b) => !!b.icerde - !!a.icerde);
+    for (const y of yerler) {
+      const mk = yerMarkers[y.id];
+      if (!mk) continue;
+      const g = (Math.max(genislik(y.ad, 11.5), genislik(y.durum, 10.5)) + 48) / 2;
+      const simge = { ad: 'simge', k: [[-15, -15, 15, 15]] };
+      ekle(mk, 'yer:' + y.id, uzak ? [simge] : [{ ad: 'tam', k: [[-g, -17, g, 17]] }, simge]);
+    }
+    for (const x of (state && state.mekanlar) || []) {
+      const mk = extra.mekan[x.id];
+      const g = (Math.min(120, genislik(x.ad, 11.5)) + 40) / 2;
+      if (mk) ekle(mk, 'mekan:' + x.id, [{ ad: 'tam', k: [[-g, -15, g, 15]] }, { ad: 'simge', k: [[-14, -14, 14, 14]] }]);
+    }
+    for (const x of (state && state.anilar) || []) {
+      const mk = extra.ani[x.id];
+      const kucuk = { ad: 'kucuk', k: [[-13, -34, 13, 0]] };
+      if (mk) ekle(mk, 'ani:' + x.id, uzak ? [kucuk, { ad: 'nokta', k: [[-7, -10, 7, 4]] }] : [{ ad: 'tam', k: [[-26, -62, 26, 0]] }, kucuk, { ad: 'nokta', k: [[-7, -10, 7, 4]] }]);
+    }
+    if (midMarker && midMarker.getElement().style.visibility !== 'hidden') {
+      const g = state && state.kalp ? 12 : genislik(midMarker.getElement().textContent, 12.5) / 2 + 13;
+      ekle(midMarker, 'orta', [{ ad: 'tam', k: [[-g, state && state.kalp ? -11 : -15, g, state && state.kalp ? 11 : 15]] }]);
+    }
+    const s = KD.yerles(list);
+    const dolu = [];
+    for (const o of list) {
+      if (!o.sabit) o.mk.getElement().dataset.hal = s[o.id];
+      const h = o.haller.find((x) => x.ad === s[o.id]);
+      if (h) for (const k of h.k) dolu.push({ id: o.id, x: o.x, y: o.y, p: o.mk.getLngLat(), k });
+    }
+    let adlar = [];
+    try {
+      adlar = semtYerlestir(dolu);
+    } catch (e) {
+      semtBirak(); // semt adları iğnelerin çizimini hiç durdurmasın
+    }
+    engelle([...dolu, ...adlar]);
+  }
+
+  // ---------- semt adları (hesap: kadraj.js adlariYerles) ----------
+  // Harita kendi yer adlarını yerinden oynatmaz: iğneye değen ad ya altında kalıyor ya da siliniyordu. Yer adı katmanlarının
+  // verisi (aynı karolar, aynı süzgeç, yeni istek yok) okunur, adları sayfa yazar: yeri doluysa ad yakındaki boşluğa kayar.
+  let semtKatman = [];
+  let semtler = []; // { id, ad, lng, lat, onem, punto, w, mk, yer }
+  let semtNo = 0;
+  let semtBakis = null; // yerlerin seçildiği ölçek ve yön
+  let hareket = false;
+  const ONEM = ['continent', 'country', 'state', 'province', 'city', 'town', 'borough', 'suburb', 'village', 'quarter', 'neighbourhood', 'hamlet', 'isolated_dwelling'];
+  /** Stil değerini ölçekte oku: sayı ya da metin, { stops }, ['interpolate'…], ['step'…] */
+  function olcekte(v, z) {
+    if (v == null || typeof v !== 'object') return v;
+    let d = null;
+    if (Array.isArray(v.stops)) d = v.stops;
+    else if (v[0] === 'interpolate' || v[0] === 'step') {
+      const c = v[0] === 'step' ? [-1, ...v.slice(2)] : v.slice(3);
+      d = c.flatMap((x, i) => (i % 2 ? [] : [[x, c[i + 1]]]));
+    }
+    if (!d || !d.length) return undefined;
+    const i = d.findIndex(([a]) => a > z);
+    if (i === 0) return d[0][1];
+    if (i < 0) return d[d.length - 1][1];
+    const [[a, x], [b, y]] = [d[i - 1], d[i]];
+    return typeof x === 'number' && typeof y === 'number' && v[0] !== 'step' ? x + ((y - x) * (z - a)) / (b - a) : x;
+  }
+  function semtKur() {
+    try {
+      semtKatman = map
+        .getStyle()
+        .layers.filter((l) => l.type === 'symbol' && l.source && l.layout && l.layout['text-field'] && l.layout.visibility !== 'none' && (l['source-layer'] === 'place' || /^place/.test(l.id)));
+      semtTopla();
+      semtGoster(false);
+    } catch (e) {
+      semtBirak();
+    }
+  }
+  const semtGoster = (v) => semtKatman.forEach((l) => map.setLayoutProperty(l.id, 'visibility', v ? 'visible' : 'none'));
+  /** Bir şey ters giderse harita kendi yer adlarına geri döner */
+  function semtBirak() {
+    try {
+      semtGoster(true);
+    } catch (e) {
+      // katman kalmadıysa gösterecek ad da yok
+    }
+    semtler.forEach((a) => a.mk && a.mk.remove());
+    semtKatman = [];
+    semtler = [];
+  }
+  let olcer;
+  const enler = {};
+  /** Yazının 1 px puntodaki eni */
+  function yaziEni(ad) {
+    if (enler[ad]) return enler[ad];
+    if (olcer === undefined) {
+      olcer = document.createElement('canvas').getContext('2d') || null;
+      if (olcer) olcer.font = '600 20px system-ui, sans-serif';
+    }
+    return (enler[ad] = olcer ? (olcer.measureText(ad).width * 1.03) / 20 : genislik(ad, 1.08));
+  }
+  /** Görünen karolardaki yer adları. Karolar daha inerken eksik diye ad silinmez. */
+  function semtTopla() {
+    if (!semtKatman.length) return;
+    const z = map.getZoom();
+    const yeni = [];
+    const pay = Math.max(0.02, (360 / (512 * 2 ** z)) * 12);
+    for (const l of semtKatman) {
+      if (z < (l.minzoom ?? 0) || z >= (l.maxzoom ?? 25)) continue;
+      const alan = olcekte(l.layout['text-field'], z);
+      const punto = (Number(olcekte(asilBoyut[l.id], z)) || 12) * yaziKat;
+      for (const f of map.querySourceFeatures(l.source, { sourceLayer: l['source-layer'], filter: l.filter })) {
+        if (!f.geometry || f.geometry.type !== 'Point') continue;
+        const o = f.properties || {};
+        const ad = String((typeof alan === 'string' ? alan.replace(/\{([^}]+)\}/g, (_, k) => o[k] ?? '') : o.name) || o.name || '').trim();
+        if (!ad || ad.length > 40) continue;
+        const [lng, lat] = f.geometry.coordinates;
+        // Aynı yer komşu karoda ve başka ölçekte biraz kayık gelir: eldeki kayıt sürer, yazı titremez
+        const ayni = (a) => a.ad === ad && Math.abs(a.lat - lat) < pay && Math.abs(a.lng - lng) < pay;
+        if (yeni.some(ayni)) continue;
+        const a = semtler.find(ayni) || { id: 'semt' + ++semtNo, ad, lng, lat, w: yaziEni(ad), mk: null, yer: null };
+        const sinif = ONEM.indexOf(o.class);
+        a.onem = (sinif < 0 ? ONEM.length : sinif) * 100 + Math.min(99, Number(o.rank) || 50);
+        a.punto = Math.round(punto * 2) / 2;
+        yeni.push(a);
+      }
+    }
+    const tamam = map.areTilesLoaded();
+    for (const a of semtler) {
+      if (yeni.includes(a)) continue;
+      if (!tamam) yeni.push(a);
+      else if (a.mk) {
+        a.mk.getElement().dataset.hal = 'gizli';
+        setTimeout(() => a.mk.remove(), 400);
+      }
+    }
+    semtler = yeni;
+  }
+  let semtSaat = 0;
+  /** Karo indikçe adlar gelir: sık çağrılsa da en çok 250 ms'de bir bakılır */
+  function semtTazele() {
+    if (!semtKatman.length || semtSaat) return;
+    semtSaat = setTimeout(() => {
+      semtSaat = 0;
+      try {
+        semtTopla();
+        ayikla();
+      } catch (e) {
+        semtBirak();
+      }
+    }, 250);
+  }
+  function semtYaz(a, yer) {
+    const el0 = a.mk && a.mk.getElement();
+    if (!yer) {
+      // Olduğu yerde söner
+      if (el0) el0.dataset.hal = 'gizli';
+      return;
+    }
+    if (!a.mk) {
+      const el = document.createElement('div');
+      el.className = 'semt';
+      el.dataset.hal = 'gizli';
+      el.innerHTML = '<span></span>';
+      el.firstChild.textContent = a.ad;
+      a.mk = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([a.lng, a.lat]).addTo(map);
+    }
+    const el = a.mk.getElement();
+    const yazi = el.firstChild;
+    el.classList.toggle('kucuk', a.onem >= 800);
+    yazi.style.fontSize = a.punto + 'px';
+    yazi.style.transform = `translate(${Math.round(yer.dx)}px, ${Math.round(yer.dy)}px)`;
+    if (el.dataset.hal !== 'tam') {
+      void el.offsetWidth; // yeni yerinde belirsin, eski yerinden kayarak gelmesin
+      el.dataset.hal = 'tam';
+    }
+  }
+  /** Adları yerleştirir; dönen: adların kapladığı yerler (haritanın öteki yazıları onlara da değmesin) */
+  function semtYerlestir(dolu) {
+    if (!semtler.length) return [];
+    const e = ekran();
+    const z = map.getZoom();
+    const yon = map.getBearing();
+    // Ölçek ya da yön belirgin değiştiyse yerler baştan seçilir; yalnız gezdirince herkes yerinde kalır
+    if (!hareket && (!semtBakis || Math.abs(semtBakis.z - z) > 0.5 || Math.abs(semtBakis.yon - yon) > 20)) {
+      semtBakis = { z, yon };
+      for (const a of semtler) a.yer = null;
+    }
+    const px = 360 / (512 * 2 ** z);
+    const adlar = [];
+    for (const a of semtler) {
+      const p = map.project([a.lng, a.lat]);
+      if (p.x < -200 || p.x > e.w + 200 || p.y < -100 || p.y > e.h + 100) continue;
+      // Yatık haritada kameranın ardındaki yer ekrana ters düşer: geri çevrilince kendini vermez
+      const g = map.unproject([p.x, p.y]);
+      if (Math.abs(g.lng - a.lng) > px * 30 || Math.abs(g.lat - a.lat) > px * 30) continue;
+      adlar.push({ id: a.id, x: p.x, y: p.y, w: a.w * a.punto, h: a.punto * 1.15, onem: a.onem, uzak: a.onem >= 800 ? 32 : 66 });
+    }
+    // İğnelerin ışığı için biraz fazladan boşluk; fotoğrafa daha da çok: dibindeki semt adı fotoğrafın adı sanılır
+    const kutular = dolu.map(({ id, x, y, k }) => {
+      const b = /^ani:/.test(id) ? 9 : 3;
+      return [x + k[0] - b, y + k[1] - b, x + k[2] + b, y + k[3] + b];
+    });
+    if (!kunyeGitti) kutular.push([0, e.h - alt - 28, 170, e.h - alt]);
+    if (secim) kutular.push([e.w / 2 - 22, e.h / 2 - 22, e.w / 2 + 22, e.h / 2 + 22]);
+    const b = map.getBounds();
+    const [gen, yuk] = [(b.getEast() - b.getWest()) * 0.05, (b.getNorth() - b.getSouth()) * 0.05];
+    const sinir = [b.getWest() - gen, Math.max(-85, b.getSouth() - yuk), b.getEast() + gen, Math.min(85, b.getNorth() + yuk)];
+    const cizgiler = [];
+    for (const [noktalar, en] of [[bagGizli ? [] : bagCizgi, 5], ...rotaCizgi.map((c) => [c, 7])]) {
+      for (const [u, v] of KD.gorunenCizgi(noktalar, sinir)) {
+        const [p, q] = [map.project(u), map.project(v)];
+        cizgiler.push([[p.x, p.y], [q.x, q.y], en]);
+      }
+    }
+    const onceki = {};
+    for (const a of semtler) if (a.yer) onceki[a.id] = a.yer;
+    const s = KD.adlariYerles(adlar, { kutular, cizgiler }, { sol: 0, sag: e.w, ust, alt: e.h - alt }, onceki, hareket);
+    const out = [];
+    for (const a of semtler) {
+      a.yer = s[a.id] || null;
+      semtYaz(a, a.yer);
+      if (!a.yer) continue;
+      const [w, h] = [(a.w * a.punto) / 2, a.punto * 0.58];
+      out.push({ p: a, k: [a.yer.dx - w, a.yer.dy - h, a.yer.dx + w, a.yer.dy + h] });
+    }
+    return out;
+  }
+  map.on('movestart', () => (hareket = true));
+  map.on('moveend', () => {
+    hareket = false;
+    semtTazele();
+  });
+  map.on('idle', semtTazele);
+  map.on('sourcedata', (e) => e.tile && semtKatman.some((l) => l.source === e.sourceId) && semtTazele());
+
+  // ---------- kadraj (hesap: kadraj.js) ----------
+  const KD = window.hohlaKadraj;
+  const ekran = () => ({ w: map.getContainer().clientWidth, h: map.getContainer().clientHeight });
+  /** Başlıkla kartın arasında kalan boşluk (px). Kartlar ekranı çok kaplıyorsa ortada en az 150 px bırakılır. */
+  function bosluk(e, kenar) {
+    let ustP = ust;
+    let altP = e.h - alt;
+    if (altP - ustP < 150) {
+      const orta = (ustP + altP) / 2;
+      ustP = Math.max(0, orta - 75);
+      altP = Math.min(e.h, orta + 75);
+    }
+    return { sol: kenar, sag: e.w - kenar, ust: ustP, alt: altP };
+  }
+  function uc(k, sure) {
+    // Eski uçuşlardan kalan dolgu yenisine eklenmesin: kadraj boşlukları kendisi hesaplar
+    map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    semtBakis = null; // yeni kadrajda adlar yerlerini baştan seçer
+    map.flyTo({ center: [k.lng, k.lat], zoom: k.zoom, pitch: k.pitch, bearing: k.bearing, duration: sure, essential: true });
+  }
+  /** Tek noktayı boşluğun ortasına getir */
+  function noktaya(p, zoom, pitch, bearing, sure, tasma) {
+    const e = ekran();
+    uc(KD.sigdir([{ lat: p.lat, lng: p.lng, ...(tasma || {}) }], bosluk(e, 20), e, { zoom, pitch: ayar.egim ? pitch : 0, bearing: ayar.egim ? bearing : 0 }), sure);
+  }
+  // İğnenin ucundan taşanlar: üstte yüz (durum balonu varsa o da), altta ad etiketi
+  const IGNE = (p) => ({ ust: p.hal ? 116 : 80, alt: 28, yan: 44 });
 
   function rotaSigdir(soft) {
     if (!ready || !rotaOdak) return;
-    const b = new maplibregl.LngLatBounds();
-    rotaOdak.forEach((p) => b.extend(p));
-    map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
-    const h = map.getContainer().clientHeight;
-    const ustP = ust + 40;
-    const altP = Math.min(alt + 40, Math.max(120, h - ustP - 160));
-    const cam = map.cameraForBounds(b, { padding: { top: ustP, bottom: altP, left: 50, right: 50 }, maxZoom: 16.5 });
-    if (cam) map.flyTo({ ...cam, pitch: ayar.egim ? 30 : 0, bearing: 0, duration: soft ? 1200 : 400, essential: true });
+    const e = ekran();
+    // Uzun rotada her nokta gerekmez: en çok 60 örnek, uçlar mutlaka
+    const adim = Math.max(1, Math.floor(rotaOdak.length / 60));
+    const ornek = rotaOdak.filter((_, i) => i % adim === 0 || i === rotaOdak.length - 1).map(([lng, lat]) => ({ lat, lng, yan: 6 }));
+    for (const i of [0, ornek.length - 1]) Object.assign(ornek[i], { ust: 80, alt: 28, yan: 40 });
+    uc(KD.sigdir(ornek, bosluk(e, 14), e, { pitch: ayar.egim ? 30 : 0, bearing: 0, maxZoom: 16.5 }), soft ? 1200 : 400);
   }
 
   function frame(soft) {
@@ -500,33 +900,17 @@
     if (!ready || !state) return;
     const ben = state.ben && state.ben.lat != null ? state.ben : null;
     const o = state.o && state.o.lat != null ? state.o : null;
-    const pad = { top: ust + 70, bottom: alt + 60, left: 60, right: 60 };
-    const opts = { duration: soft ? 1400 : 0, essential: true };
-    const P = (v) => (ayar.egim ? v : 0);
-    const Bg = (v) => (ayar.egim ? v : 0);
-    if (mode === 'ben' && ben) return map.flyTo({ center: [ben.lng, ben.lat], zoom: 15.2, pitch: P(48), bearing: Bg(-14), padding: pad, ...opts });
-    if (mode === 'o' && o) return map.flyTo({ center: [o.lng, o.lat], zoom: 15.2, pitch: P(48), bearing: Bg(14), padding: pad, ...opts });
+    const sure = soft ? 1400 : 0;
+    if (mode === 'ben' && ben) return noktaya(ben, 15.2, 48, -14, sure, IGNE(ben));
+    if (mode === 'o' && o) return noktaya(o, 15.2, 48, 14, sure, IGNE(o));
     const pts = [ben, o].filter(Boolean);
-    if (pts.length === 1) return map.flyTo({ center: [pts[0].lng, pts[0].lat], zoom: 14, pitch: P(45), padding: pad, ...opts });
+    if (pts.length === 1) return noktaya(pts[0], 14, 45, 0, sure, IGNE(pts[0]));
     if (pts.length === 2) {
-      const b = new maplibregl.LngLatBounds();
-      pts.forEach((p) => b.extend([p.lng, p.lat]));
-      // Önceki uçuşlardan kalan dolgu yenisine eklenmesin: sıfırla
-      map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
-      // Kartlar ekranı çok kaplıyorsa dolguyu sığacak kadar küçült (ikiniz için en az 140 px yer kalsın)
-      const h = map.getContainer().clientHeight;
-      const w = map.getContainer().clientWidth;
-      const fit = { ...pad };
-      const room = h - 140;
-      if (fit.top + fit.bottom > room) {
-        const k = Math.max(0.2, room / (fit.top + fit.bottom));
-        fit.top *= k;
-        fit.bottom *= k;
-      }
-      if (fit.left + fit.right > w - 100) fit.left = fit.right = 30;
-      const cam = map.cameraForBounds(b, { padding: fit, maxZoom: 16.5 }) || map.cameraForBounds(b, { padding: 30, maxZoom: 16.5 });
-      if (cam) map.flyTo({ ...cam, pitch: P(40), bearing: Bg(-12), ...opts });
-      else map.flyTo({ center: [(ben.lng + o.lng) / 2, (ben.lat + o.lat) / 2], zoom: 12, pitch: P(40), bearing: Bg(-12), ...opts });
+      // Yan yana: tek iğne (iki yüz iç içe), yakından
+      if (km(ben, o) < 0.15) return noktaya({ lat: (ben.lat + o.lat) / 2, lng: (ben.lng + o.lng) / 2 }, 15.6, 50, -12, sure, { ust: 100, alt: 10, yan: 60 });
+      const e = ekran();
+      const k = KD.ikili({ ...ben, ...IGNE(ben) }, { ...o, ...IGNE(o) }, bosluk(e, 14), e, { pitch: ayar.egim ? 38 : 0, dondur: !!ayar.egim, maxZoom: 16.5 });
+      uc(k, sure);
     }
   }
 
@@ -538,6 +922,8 @@
   durakStil.textContent = 'body.durakli *, body.durakli *::before, body.durakli *::after { animation-play-state: paused !important; }';
   document.head.appendChild(durakStil);
 
+  let elle = false;
+  const acilis = Date.now();
   const api = {
     duraklat(v) {
       v = !!v;
@@ -554,6 +940,7 @@
       }
     },
     set(s) {
+      if (s && s.tema) temaUygula(s.tema);
       if (s && s.ayar) ayarUygula(s.ayar);
       const first = !state;
       const moved =
@@ -564,25 +951,29 @@
           return !a !== !b || (a && b && (Math.abs(a.lat - b.lat) > 1e-4 || Math.abs(a.lng - b.lng) > 1e-4));
         });
       state = s;
-      draw(first || (moved && mode === 'ikimiz'));
+      // Haritayı elle gezdiriyorsan konum tazelenince kamera seni geri çekmesin ("İkimiz"e basınca yeniden toplanır)
+      draw(first || (moved && mode === 'ikimiz' && !elle));
     },
     mode(m) {
       mode = (m && m.mod) || m || 'ikimiz';
       rotaOdak = null;
+      elle = false;
       frame(true);
     },
     fly(v) {
       if (!v) return;
-      map.flyTo({ center: [v.lng, v.lat], zoom: 15.6, pitch: ayar.egim ? 45 : 0, duration: 1200 });
+      elle = true;
+      noktaya(v, 15.6, 45, 0, 1200);
     },
     rota(v) {
       rotaVeri = v;
       const benVar = !!(v && v.ben && v.ben.length > 1);
       rotaOdak = benVar && v.sigdir ? v.ben : null;
       // Rota gösterilirken aradaki kuş uçuşu bağ ve mesafe etiketi karışıklık yaratmasın
-      bagGizli = benVar;
+      // O bana geliyorsa yolu zaten ikimizi bağlar
+      bagGizli = benVar || !!(v && v.oBana && v.o && v.o.length > 1);
       if (ready) {
-        ['bag', 'bag-isik'].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', bagGizli ? 'none' : 'visible'));
+        ['bag', 'bag-isik', 'hohla-engel-bag'].forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', bagGizli ? 'none' : 'visible'));
         ortaGoster();
       }
       const feats = [];
@@ -592,7 +983,9 @@
       }
       if (!ready) return;
       map.getSource('rota').setData({ type: 'FeatureCollection', features: feats });
+      rotaCizgi = feats.map((f) => f.geometry.coordinates);
       if (rotaOdak) rotaSigdir(true);
+      ayikla();
     },
     ara(v) {
       if (araMarker) {
@@ -605,8 +998,9 @@
       el.innerHTML = '<div class="kafa"><i></i></div><div class="ad"></div>';
       el.querySelector('.ad').textContent = v.ad || '';
       araMarker = new maplibregl.Marker({ element: el, anchor: 'top', offset: [0, -40] }).setLngLat([v.lng, v.lat]).addTo(map);
+      ayikla();
       if (v.ucma) return;
-      map.flyTo({ center: [v.lng, v.lat], zoom: 15.4, pitch: ayar.egim ? 40 : 0, duration: 1300 });
+      noktaya(v, 15.4, 40, 0, 1300);
     },
     secim(v) {
       secim = v && v.on ? { r: v.r || 200 } : null;
@@ -622,7 +1016,8 @@
       alt = v.alt ?? alt;
       ust = v.ust ?? ust;
       document.documentElement.style.setProperty('--alt', alt + 'px');
-      frame(false);
+      // İlk yerleşmede sessizce, sonra (kart büyüyüp küçülünce) kayarak; elle gezilen harita yerinden oynatılmaz
+      if (!elle || rotaOdak) frame(Date.now() - acilis > 2500);
     },
   };
   window.hohlaHarita = api;
@@ -658,14 +1053,24 @@
     if (!markers.ben || !markers.o) return;
     const a = map.project(markers.ben.getLngLat());
     const b = map.project(markers.o.getLngLat());
-    midMarker.getElement().style.visibility = Math.hypot(a.x - b.x, a.y - b.y) < 170 ? 'hidden' : 'visible';
+    midMarker.getElement().style.visibility = Math.hypot(a.x - b.x, a.y - b.y) < (state && state.kalp ? 120 : 170) ? 'hidden' : 'visible';
   }
   const uzakMi = () => document.body.classList.toggle('uzak', map.getZoom() < 13);
   map.on('zoom', uzakMi);
   map.once('style.load', uzakMi);
   map.on('move', ortaGoster);
   map.on('moveend', ortaGoster);
+  // Gezdirirken saniyede en çok sekiz kez, durunca bir kez daha
+  let sonAyikla = 0;
+  map.on('move', () => {
+    const t = Date.now();
+    if (t - sonAyikla < 125) return;
+    sonAyikla = t;
+    ayikla();
+  });
+  map.on('moveend', ayikla);
   map.on('dragstart', () => {
+    elle = true;
     kunyeSondur();
     post('surukle');
   });

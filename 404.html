@@ -17,16 +17,17 @@
     <link rel="manifest" href="/manifest.json?v=e4" />
     <meta name="google" content="notranslate" />
     <!-- Çizim motoru (8 MB) uygulama kodu inip çalışmayı beklemeden, sayfayla birlikte inmeye başlasın -->
-    <link rel="preload" href="/canvaskit.wasm" as="fetch" type="application/wasm" crossorigin />
+    <link rel="preload" href="/canvaskit.wasm?v=eb68c7a7f602d8cb" as="fetch" type="application/wasm" crossorigin />
     <title>Hohla</title>
-    <link rel="preload" href="/_expo/static/js/web/_layout-4288d638b7acb345d47fd46ec5803c19.js" as="script" data-on-yukle />
-    <link rel="preload" href="/_expo/static/js/web/_layout-87841fe880c189d2c881b3f99f00f44a.js" as="script" data-on-yukle />
-    <link rel="preload" href="/_expo/static/js/web/index-679d7ae565a1a3342824e138f83cbe18.js" as="script" data-on-yukle />
+    <link rel="preload" href="/_expo/static/js/web/_layout-24f48f7e29ece2b0aa10e390e8399615.js" as="script" data-on-yukle />
+    <link rel="preload" href="/_expo/static/js/web/_layout-45d21987787924142ccf5634230125f4.js" as="script" data-on-yukle />
+    <link rel="preload" href="/_expo/static/js/web/index-d665b99127f7ddb623fb6213c12133b4.js" as="script" data-on-yukle />
     <link rel="preload" href="/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf" as="font" type="font/ttf" crossorigin data-on-yukle />
     <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/300Light/BricolageGrotesque_300Light.a1f1439e622b6998c9b639bbf0a23f01.ttf" as="font" type="font/ttf" crossorigin data-on-yukle />
     <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.6586800789b30b19bbaeb349ca5d240a.ttf" as="font" type="font/ttf" crossorigin data-on-yukle />
     <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/500Medium/BricolageGrotesque_500Medium.1363130c7bdf956d164cb7e605619849.ttf" as="font" type="font/ttf" crossorigin data-on-yukle />
     <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/600SemiBold/BricolageGrotesque_600SemiBold.e5b5fc505484ff3ca24da73cba67c660.ttf" as="font" type="font/ttf" crossorigin data-on-yukle />
+    <link rel="preload" href="/_expo/static/js/web/video-dans-temiz-8e808ac31aef493c8985eab1e7289b27.js" as="script" fetchpriority="low" data-on-yukle />
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */
@@ -61,6 +62,21 @@
          kartlara dokunmak yine çalışır. Cama yazma ve oyunlardaki tuvaller etkilenmez. */
       #ayarlar-kok canvas {
         pointer-events: none;
+      }
+      /* Dokunma payı: react-native-web `hitSlop`u uygulamaz, iPhone'da geri, kapat, sil gibi 26-40'lık düğmeler
+         yazıldığından dar kalıyordu. Yalnız başına duran küçük düğmenin çevresine görünmez pay eklenir (en çok 8 px,
+         en fazla 44'e tamamlar). Yan yana düğmelerde (rozet sırası, harf tahtası) pay yok: komşusunun dokunuşunu almasın.
+         z-index -1: düğmenin içindeki öğelerin altında kalır, iç düğmeler önce dokunulur. */
+      @media (pointer: coarse) {
+        div[role='button']:not([dir]):not([role='button'] ~ *):not(:has(~ [role='button']))::before {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          top: max(-8px, min(0px, calc((100% - 44px) / 2)));
+          bottom: max(-8px, min(0px, calc((100% - 44px) / 2)));
+          left: max(-8px, min(0px, calc((100% - 44px) / 2)));
+          right: max(-8px, min(0px, calc((100% - 44px) / 2)));
+        }
       }
       /* These styles make the root element full-height */
       #root {
@@ -114,6 +130,6 @@
   <body>
     <noscript>Hohla'yı açmak için JavaScript'i etkinleştir.</noscript>
     <div id="root"><div id="on-acilis" aria-hidden="true"><i></i><span>hohla</span></div></div>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-9f1a7b6acd20011e290bc79f0164ae37.js" defer></script><script src="/_expo/static/js/web/__common-a3c93c7eba9d6fc9164e331e328daaf4.js" defer></script><script src="/_expo/static/js/web/index-0418b71a612c6f763db168c9e4c8b561.js" defer></script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/_expo/static/js/web/__common-836ebdc790ceeb108dc3f05595d6c94d.js" defer></script><script src="/_expo/static/js/web/index-7183e534cb2a8d13dca5d34ec63c35c2.js" defer></script>
 </body>
 </html>
