@@ -22,7 +22,7 @@ import { topukGeri, topukUygula, yereBas, AYAK_MALZEME } from './topuk.js';
 import { cantaKur, cantaKare, cantaOlc } from './canta.js';
 import { ortuOku, ortuBirles, etekAlti, altiOturt, altiBirak, ustuSok, etekBirles, yakaOturt, sarkYama, etekIci } from './ortu.js';
 
-const SURUM = '71';
+const SURUM = '72';
 const q = new URLSearchParams(location.search);
 const V3 = THREE.Vector3;
 const Q = THREE.Quaternion;
@@ -1034,7 +1034,7 @@ function giysiOturt(set, p, o) {
   const er = set.man.beden === 'erkek', ms = meshesOf(o).filter((m) => m.isSkinnedMesh), id = asilId(p), pac = p.kat === 'takim' || id === 'kruvaze';
   for (const m of ms) if (!pac) etekBirles(m, er ? 0.86 : 0.74, p.kat === 'ust' && etekUcu(o) > (er ? 0.7 : 0.6) ? 0.3 : 0.18, p.kat === 'elbise' ? 0.35 : 0, p.kat === 'ust'); // kısa cekette uç neredeyse yatay kalır
   if (p.kat === 'elbise') for (const m of ms) m.userData.icPay = 0.05;
-  if (p.ten) yakaOturt(ms, meshesOf(set.body)[0], er ? 1.618 : 1.317);
+  if (p.ten && id !== 'krepmidi') yakaOturt(ms, meshesOf(set.body)[0], er ? 1.618 : 1.317); // krep elbisenin yakası dosyasında oturtuldu
   // ceketin içindeki kazak yakanın açığında yerinde durur, ceketin altında 1 cm içeri çekilir: göğüste koyu nokta olarak dışarı çıkmasın
   if (p.ten && id !== 'derimont') for (const m of ms) if (/^sabit-ic/.test(m.material?.name ?? '')) {
     const q = m.geometry.attributes.position, n = m.geometry.attributes.normal, ny = er ? 1.618 : 1.317, y1 = THREE.MathUtils.smoothstep;

@@ -22,6 +22,9 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const adlar = await caches.keys();
       await Promise.all(adlar.filter((a) => a.startsWith('hohla-') && !a.startsWith(SURUM)).map((a) => caches.delete(a)));
+      // Eskiden "yeni sürüm var mı" sorguları (/?surum=…) da yedeğe birer sayfa yazıyordu: ağ zayıfken en eskisi açılıyordu
+      const y = await caches.open(YEDEK);
+      for (const k of await y.keys()) if (new URL(k.url).searchParams.has('surum')) await y.delete(k);
       await self.clients.claim();
     })(),
   );
@@ -84,7 +87,8 @@ async function onceAg(istek, yedekAnahtar, bekleme) {
   ag.catch(() => {}); // zaman aşımında yanıt beklenmiyorsa hata yutulur
   const yedek = async () => {
     const c = await caches.open(YEDEK);
-    return c.match(yedekAnahtar || istek, { ignoreSearch: true });
+    // Sayfanın yedeği tek anahtarda (/) durur: sorgulu başka bir kopya onun yerine geçmesin
+    return c.match(yedekAnahtar || istek, { ignoreSearch: !yedekAnahtar });
   };
   if (!bekleme) {
     try {
@@ -115,8 +119,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(istek.url);
   if (url.origin !== self.location.origin) return; // Supabase, harita karoları, yazı tipleri: dokunma
   if (url.pathname === '/sw.js') return;
+  // Yeni sürüm sorgusu (yeni-surum.tsx): cevabı saklanmaz, doğrudan ağdan
+  if (url.searchParams.has('surum')) return;
 
-  if (istek.mode === 'navigate') {
+  // İçerideki çerçeveler (/avatar3d/index.html, /ses-sahne/index.html gibi) kendi sayfalarıdır: kabuğun yedeğine yazılmaz
+  if (istek.mode === 'navigate' && !/^\/[\w-]+\/index\.html$/.test(url.pathname)) {
     // Her sayfa aynı uygulama kabuğu: ağ yoksa kökün son kopyası açılır
     event.respondWith(onceAg(istek, '/', 4000));
     return;
@@ -193,10 +200,12 @@ self.addEventListener('push', (event) => {
         badge: '/simge/bildirim-rozet.png',
         lang: 'tr',
         tag: n.tag || undefined,
+        // Düğme ("Ses gönder"): Android ve masaüstü Chrome gösterir; iPhone göstermez, dokunmak ilgili ekranı açar
+        actions: Array.isArray(n.actions) ? n.actions.slice(0, 1).map((a) => ({ action: String(a.action || ''), title: String(a.title || '') })) : [],
         // Sessiz saatte aynı etiketli bildirim yeniden ses çıkarmasın
         renotify: !!n.tag && !sessiz,
         silent: sessiz,
-        data: { url },
+        data: { url, dugmeUrl: (n.data && n.data.dugmeUrl) || null },
       });
     }),
   ];
@@ -207,7 +216,9 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/';
+  const veri = event.notification.data || {};
+  // Düğmeye basıldıysa düğmenin kendi yolu, bildirime dokunulduysa bildirimin yolu
+  const url = (event.action && veri.dugmeUrl) || veri.url || '/';
   event.waitUntil(
     (async () => {
       const pencereler = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

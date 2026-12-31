@@ -1,0 +1,608 @@
+@font-face {
+  font-family: Bricolage;
+  src: url(fonts/bricolage-latin.woff2) format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Bricolage;
+  src: url(fonts/bricolage-ext.woff2) format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF;
+}
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url(fonts/patrick-latin.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url(fonts/patrick-ext.woff2) format('woff2');
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-02FF, U+1E00-1EFF, U+20A0-20CF;
+}
+:root {
+  color-scheme: dark;
+  --bugu: #dce7e9;
+  --ege: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --el: 'Patrick Hand', cursive;
+  --kenar: max(20px, calc(50% - 250px));
+  --ust: 0px;
+  --alt: 0px;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #120c0b;
+  color: #f6e2ce;
+  font:
+    400 16px/1.44 Bricolage,
+    system-ui,
+    sans-serif;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 2px solid #ffe3c2;
+  outline-offset: 3px;
+}
+button:active {
+  opacity: 0.75;
+}
+h1,
+p {
+  margin: 0;
+}
+h1 {
+  font-weight: 300;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.6px;
+}
+i {
+  font-style: normal;
+}
+svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+/* Boy klavye açılınca küçülmez: sahne.js ölçer ve yazar */
+#telefon {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: #120c0b;
+}
+#evTuval {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+section {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--ust) var(--kenar) 0;
+  transition:
+    opacity 0.28s,
+    visibility 0s;
+}
+section.solgun {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+header {
+  flex: none;
+  height: 56px;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin: 0 -6px;
+}
+.yuvarlak {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--bugu);
+}
+/* ışıklı pencereler: çizim ev.js'te, burada yalnız dokunulan yer ve yazısı. Yer sahne.js'te ölçülür */
+.evBas {
+  flex: none;
+  height: 64px;
+  text-align: center;
+  margin-top: -6px;
+}
+.evBas h1 {
+  transition: opacity 0.2s;
+  color: #fff4e6;
+  text-shadow: 0 1px 12px rgba(20, 8, 4, 0.5);
+}
+.evBas p {
+  color: #dfc4ac;
+  font-size: 15px;
+  line-height: 21px;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.evBas .notu {
+  min-height: 44px;
+  margin: -9px 0;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffc27a;
+  font-weight: 500;
+}
+.evBas .notu svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke: none;
+}
+.pnc {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 18px;
+}
+.pnc:active {
+  opacity: 1;
+}
+.pnc b {
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 22px;
+  color: #fff0df;
+  text-shadow: 0 1px 6px rgba(20, 8, 4, 0.6);
+}
+.pnc small {
+  font-size: 14px;
+  line-height: 19px;
+  color: #e0c6b3;
+  font-variant-numeric: tabular-nums;
+}
+.pnc[data-hal='yeni'] small,
+.pnc[data-hal='caliyor'] small,
+.pnc small.is {
+  color: #ffc27a;
+  font-weight: 500;
+}
+.pnc:is([data-hal='arama'], [data-hal='cevapsiz']) small {
+  color: #ffa593;
+  font-weight: 500;
+}
+.pnc:is([data-hal='bos'], [data-hal='istendi']) b {
+  color: #d6bfaf;
+  font-weight: 500;
+}
+.pnc:is([data-hal='bos'], [data-hal='istendi']) small:not(.is) {
+  color: #b89f90;
+}
+/* Çizim açılamayan telefonda pencerenin yerini ince bir çerçeve gösterir */
+.cizimsiz .pnc {
+  box-shadow: inset 0 0 0 1px rgba(246, 226, 206, 0.22);
+  background: rgba(246, 226, 206, 0.05);
+}
+#onunAyak {
+  position: absolute;
+  left: var(--kenar);
+  right: var(--kenar);
+  bottom: max(16px, calc(var(--alt) + 8px));
+  height: 92px;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  animation: none;
+}
+#onunAyak p {
+  color: #f6e2ce;
+  font-size: 16px;
+  line-height: 22px;
+  text-wrap: balance;
+  max-width: 340px;
+}
+#onunAyak p.soyler {
+  font: 23px/29px var(--el);
+  color: #fff0df;
+}
+#onunAyak > * {
+  animation: belir 0.3s;
+}
+@keyframes belir {
+  from {
+    opacity: 0;
+  }
+}
+.tuslar {
+  display: grid;
+  grid-template-columns: repeat(2, 128px);
+  gap: 8px;
+}
+.tus {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+  color: #fff4e6;
+}
+.tus i {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #6b5148;
+}
+.tus svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+.tus[data-is='ozledim'] i {
+  background: #c8553c;
+}
+.tus[data-is='ara'] i {
+  background: #23924c;
+}
+.tus[data-is='sonra'] svg {
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2;
+}
+.tus[data-is='ac'] i {
+  background: #fff1df;
+  color: #3a2018;
+}
+/* arama ekranı: aralanan kapı. Yer, saydamlık ve ölçek arama.js'teki yaylardan gelir, burada yalnız biçim var */
+#cagri {
+  display: block;
+  z-index: 8;
+  padding: var(--ust) 0 var(--alt);
+  overflow: hidden;
+  transition: none;
+  touch-action: none;
+  background: #120c0b;
+  color: #f6e2ce;
+}
+#cagri[data-hal='kapaniyor'] {
+  pointer-events: none;
+}
+#cagri canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#cagri [data-a] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  visibility: hidden;
+  margin: 0;
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform, opacity;
+  transform: translate(-50%, -50%);
+}
+#cagri [data-a='ad'] {
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  color: #fff4e6;
+}
+#cagri [data-a='durum'] {
+  font-size: 19px;
+  line-height: 26px;
+  color: #dfc4ac;
+}
+#cagri [data-a='sure'] {
+  font-size: 23px;
+  line-height: 28px;
+  color: #ffe3c2;
+  font-variant-numeric: tabular-nums;
+}
+#cagri [data-a='soz'] {
+  width: min(100% - 56px, 380px);
+  white-space: normal;
+  text-wrap: balance;
+  font-size: 16px;
+  line-height: 21px;
+  color: #f6e2ce;
+}
+#cagri [data-a='not'] {
+  width: var(--kw);
+  white-space: normal;
+  text-wrap: balance;
+  font-size: var(--ny);
+  line-height: 1.37;
+  color: #f6e2ce;
+}
+#cagri [data-a='bas'] {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 17px;
+  color: #f6e2ce;
+}
+#cagri [data-a='x'] {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #dfc4ac;
+}
+/* telefon tuşu: yuvarlak, yazısı altında */
+#cagri :is([data-a='sol'], [data-a='sag']) {
+  width: var(--tw);
+  height: var(--th);
+}
+#cagri button > i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--td);
+  height: var(--td);
+  margin-left: calc(var(--td) / -2);
+  border-radius: 50%;
+  transition: transform 0.12s;
+}
+#cagri button:active > i {
+  transform: scale(0.94);
+}
+#cagri .ic {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% calc(var(--td) / 2);
+}
+#cagri .ic svg {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--td) / 2);
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+}
+#cagri .ic b {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+  color: #fff4e6;
+  text-shadow: 0 1px 6px rgba(20, 8, 4, 0.55);
+}
+#cagri button:active {
+  opacity: 1;
+}
+#cagri button:focus-visible {
+  outline: 2px solid #ffe3c2;
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+/* kısa haber: geri ile sağdaki düğmenin arasına sığar, o sırada başlık çekilir */
+#haber {
+  position: absolute;
+  left: calc(var(--kenar) + 44px);
+  right: calc(var(--kenar) + 44px);
+  top: calc(var(--ust) + 4px);
+  z-index: 12;
+  margin-inline: auto;
+  width: fit-content;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  background: #4a3530;
+  color: #fff0df;
+  border-radius: 23px;
+  box-shadow: 0 12px 34px #0008;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-14px);
+  transition: 0.26s var(--ege);
+  font-size: 14px;
+  line-height: 18px;
+  padding: 6px 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+#haber.acik {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+#telefon:has(#haber.acik) .evBas h1 {
+  opacity: 0;
+}
+.kisa h1 {
+  font-size: 27px;
+  line-height: 32px;
+}
+.kisa .evBas {
+  height: 56px;
+  margin-top: -10px;
+}
+.kisa #onunAyak {
+  height: 80px;
+}
+.kisa .tus {
+  gap: 3px;
+}
+.kisa .tus i {
+  width: 56px;
+  height: 56px;
+}
+.kisa #onunAyak p.soyler {
+  font-size: 20px;
+  line-height: 26px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+}
+
+/* mesaj bırak: kâğıt ve uçak (posta.js). Yazı alanı kâğıdın üstünde durur, kâğıdın kendisi tuvalde */
+#cagri #ucakTuval {
+  pointer-events: none;
+}
+#ucakTuval[hidden] {
+  display: none;
+}
+#kagitYazi,
+#kagitBitti,
+#kagitSayac {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#kagitYazi {
+  resize: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: #1b1830;
+  caret-color: #b4472b;
+  font-family: 'Patrick Hand', cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow: hidden;
+  outline: none;
+  border-radius: 0;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+#kagitYazi::placeholder {
+  color: #1b1830;
+  opacity: 0.46;
+}
+#kagitBitti {
+  left: 0;
+  top: 0;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 25px;
+  background: #fff1df;
+  color: #3a2018;
+  font-weight: 600;
+  font-size: 17px;
+  box-shadow: 0 8px 26px rgba(20, 8, 4, 0.42);
+  transition: opacity 0.18s;
+}
+#kagitSayac {
+  left: 0;
+  top: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: #7a5b49;
+  font-variant-numeric: tabular-nums;
+}
+#cagri[data-yaziyor='evet'] :is(#kagitYazi, #kagitBitti, #kagitSayac) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#cagri[data-yaziyor='evet'] #kagitBitti:disabled {
+  opacity: 0.45;
+}
+#kagitParmak {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 3px 8px rgba(20, 8, 4, 0.45));
+}
+#kagitParmak svg {
+  display: block;
+  width: 44px;
+  height: 55px;
+  fill: #fff6ea;
+  stroke: #5a3222;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+#kagitParmak i {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 9px;
+  height: var(--kuyruk, 0);
+  margin-left: -5px;
+  border-radius: 5px;
+  background: linear-gradient(rgba(255, 241, 223, 0.85), rgba(255, 241, 223, 0));
+}
+#kagitOku {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#cagri[data-yaziyor='geliyor'] #kagitYazi {
+  visibility: visible;
+}

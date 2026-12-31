@@ -448,6 +448,9 @@
       let mk = extra[kind][x.id];
       if (!mk) {
         mk = extra[kind][x.id] = new maplibregl.Marker({ element: make(x), anchor: kind === 'ani' ? 'bottom' : 'center' });
+      } else if (kind === 'ani' && x.foto) {
+        // Depodaki fotoğraf iğneden sonra indi
+        aniFoto(mk.getElement(), x.foto);
       }
       mk.setLngLat([x.lng, x.lat]).addTo(map);
     }
@@ -469,12 +472,18 @@
     });
     return el;
   }
+  function aniFoto(el, uri) {
+    const foto = guvenliResim(uri);
+    if (!foto) return;
+    const kutu = el.querySelector('.foto');
+    kutu.textContent = '';
+    kutu.style.backgroundImage = `url("${foto}")`;
+  }
   function aniEl(x) {
     const el = document.createElement('div');
     el.className = 'ani';
-    const foto = guvenliResim(x.foto);
-    el.innerHTML = `<div class="foto">${foto ? '' : '📸'}</div><div class="ucu"></div>`;
-    if (foto) el.querySelector('.foto').style.backgroundImage = `url("${foto}")`;
+    el.innerHTML = '<div class="foto">📸</div><div class="ucu"></div>';
+    aniFoto(el, x.foto);
     el.title = x.baslik;
     el.addEventListener('click', (e) => {
       e.stopPropagation();

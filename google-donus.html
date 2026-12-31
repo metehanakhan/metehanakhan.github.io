@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Hohla</title>
+<style>
+  html,body{margin:0;height:100%;background:#0B0A0E;color:#EDE8F2;font:16px/1.5 -apple-system,system-ui,Roboto,sans-serif}
+  main{min-height:100%;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+  h1{font-weight:300;font-size:28px;letter-spacing:-.5px;margin:0}
+  p{margin:0;max-width:320px;color:rgba(237,232,242,.66)}
+  a{display:none;height:54px;line-height:54px;padding:0 28px;border-radius:27px;background:#FFB27A;color:#2A140A;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="b">Bir saniye…</h1>
+  <p id="y">Hohla’ya dönüyorsun.</p>
+  <a id="d" href="/">Hohla’ya dön</a>
+</main>
+<script>
+// Google'ın dönüş sayfası. Yalnız iki sabit yere gider: tarayıcıdaki Hohla (/google) ya da telefondaki uygulama.
+// Kimlik kartı adresin # kısmında gelir; sunucuya gitmez, burada saklanmaz (bkz. src/lib/api/google.ts).
+(function () {
+  var sonuc = location.hash.slice(1);
+  var d = document.getElementById('d');
+  history.replaceState(null, '', location.pathname);
+  var state = new URLSearchParams(sonuc).get('state') || '';
+  if (state.indexOf('a.') !== 0) { location.replace(state ? '/google#' + sonuc : '/'); return; }
+  var kuyruk = 'google?d=' + encodeURIComponent(sonuc);
+  // Android'de paket adı da yazılır: bugu:// adresini kendine alan başka bir uygulama açılamaz
+  var android = /Android/i.test(navigator.userAgent);
+  var hedef = android ? 'intent://' + kuyruk + '#Intent;scheme=bugu;package=app.bugu.cam;end' : 'bugu://' + kuyruk;
+  document.getElementById('b').textContent = 'Hohla’ya dön';
+  document.getElementById('y').textContent = 'Uygulama kendiliğinden açılmadıysa düğmeye dokun.';
+  d.href = hedef;
+  d.style.display = 'block';
+  location.href = hedef;
+})();
+</script>
+</body>
+</html>
