@@ -1,0 +1,15 @@
+name: APK yayını (bir kez)
+on: { push: { branches: ['apk-yayini'] } }
+permissions: { contents: write }
+jobs:
+  koy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}' }
+        run: |
+          set -e
+          curl -fsSL -o hohla-1.0.apk https://expo.dev/artifacts/eas/OrH1GWeDDizr-ubO5Q_5azCIZOgDDKcekjvDvuc55KA.apk
+          echo "b07324cdcbda9083269ab50342103a63a384f4d2187fc377e884b5caa092e41a  hohla-1.0.apk" | sha256sum -c
+          gh release create v1.0 hohla-1.0.apk -R "$R" --target main --title "Hohla V1.0" --notes "Android uygulaması."
+          gh release view v1.0 -R "$R" --json assets --jq '.assets[]|"\(.name) \(.size)"'
