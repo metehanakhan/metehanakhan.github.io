@@ -413,7 +413,10 @@ function prepare(man, root, yz) {
     sac: e.clone().add(new V3(0, 0.045, -0.04)),
     kafa: e.clone().add(new V3(0, 0.015, -0.03)),
   };
-  const set = { man, model, root, body, eyes, parts, morphers, coverables, hatCoverables, icMats, B, rest, H, headY: headPos.y, nok, skinCache: {}, eyeCache: {}, setup, sacYuk: {}, dansK: 0 };
+  // Yüzün ortası (saç çizgisi ile çene arası) başın kendi ölçüsünde: duruş başı nereye götürürse götürsün portre oradan çekilir
+  const yuzOrta = e.clone().add(new V3(0, -0.01, 0));
+  const portreYer = { nokta: B.head.worldToLocal(yuzOrta.clone()), z: yuzOrta.z };
+  const set = { man, model, root, body, eyes, parts, morphers, coverables, hatCoverables, icMats, B, rest, H, headY: headPos.y, portreYer, nok, skinCache: {}, eyeCache: {}, setup, sacYuk: {}, dansK: 0 };
   parmakKavra(set, 0);
   set.ham = ham;
   set.durusAd = DURUS_VARSAYILAN[man.beden];
@@ -795,7 +798,7 @@ function durusSec(beden, ad) {
 // Seçilen duruş (bedene göre); yanındaki sevgili kendi varsayılanıyla durur
 const durusIstek = { kadin: null, erkek: null };
 /** Avatarın duruşunu değiştirir; eski duruştan yenisine yarım saniyede geçer (kareCanlandir set.gecis) */
-function durusDegis(set, ad) {
+function durusDegis(set, ad, tohum = Math.random()) {
   const b = set.man.beden;
   const id = ad && DURUSLAR[b]?.[ad] ? ad : DURUS_VARSAYILAN[b];
   if (set.durusAd === id || q.has('ham')) return;
@@ -815,7 +818,7 @@ function durusDegis(set, ad) {
     r.q.copy(set.B[n].quaternion);
     r.p.copy(set.B[n].position);
   }
-  set.canli = canliKur(set, Math.random());
+  set.canli = canliKur(set, tohum);
   set.durusAd = id;
   set.el_l = set.el_r = set.cd = null;
   set.parmak = null;
@@ -1955,14 +1958,27 @@ function shootPortrait() {
     const keep = camera.position.clone();
     camera.clearViewOffset();
     camera.updateProjectionMatrix();
-    camera.position.set(0, cur.headY + 0.09, d);
-    camera.lookAt(0, cur.headY + 0.08, 0);
+    // Yüz karenin tam ortasında: duruş başı yana ve aşağı kaçırıyordu
+    const y = cur.B.head.localToWorld(cur.portreYer.nokta.clone());
+    camera.position.set(y.x, y.y + 0.01, y.z - cur.portreYer.z + d);
+    camera.lookAt(y.x, y.y, y.z);
     temizCiz();
     const out = document.createElement('canvas');
-    out.width = out.height = 256;
-    out.getContext('2d').drawImage(cv, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 256, 256);
+    // Kenarı 256 değil 288: uygulama yüzü ortalı çekilmiş portreyi eskilerden böyle ayırır (src/lib/avatar/yuz-yeri.ts)
+    out.width = out.height = 288;
+    out.getContext('2d').drawImage(cv, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 288, 288);
     let url = out.toDataURL('image/webp', 0.86);
-    if (!url.startsWith('data:image/webp')) url = out.toDataURL('image/jpeg', 0.86);
+    // webp yazamayan tarayıcıda (iPhone) PNG: JPEG saydamlığı siyaha çeviriyordu
+    if (!url.startsWith('data:image/webp')) {
+      // Kaydın sınırı 100 KB: sığana kadar küçülür
+      for (const n of [288, 240, 200, 144]) {
+        const k = document.createElement('canvas');
+        k.width = k.height = n;
+        k.getContext('2d').drawImage(out, 0, 0, n, n);
+        url = k.toDataURL('image/png');
+        if (url.length < 80000) break;
+      }
+    }
     cur.model.rotation.y = yaw;
     camera.position.copy(keep);
     applyOffset();
@@ -2879,6 +2895,73 @@ function loop() {
   if (ortu) renderer.setScissorTest(false);
 }
 
+// ---------------- hikâye kareleri ----------------
+// Hikâye sayfası çifti kendi avatarlarıyla, küçük saydam karelerle gösterir. Kareler burada çekilir ama bütün iş
+// hikaye-poz.js'te: dosya yalnız istenince yüklenir, avatar ekranları bu yola hiç girmez.
+const pozOrtam = () => ({
+  THREE, renderer, scene, camera, gorsel, golge, cift, mekan, rot, orta: ES_X / 2,
+  duraklat: api.duraklat,
+  geriBoyutla: resize,
+  /** Kişiyi giydirir; eksik inen parça varsa hata (yarım giyinik kare saklanmasın). yanda: eş olarak (ikinci iskelet) */
+  async giydir(c, yanda = false) {
+    if (yanda) await esKur(c);
+    else {
+      ilkIstek = true;
+      await (applySoz = apply(c));
+    }
+    const set = yanda ? es : cur, ayar = yanda ? esCfg : cfg;
+    if (!set || !ayar || ayar.beden !== c.beden) throw new Error('avatar yüklenemedi');
+    const eksik = seciliMeshler(set, ayar).filter((m) => !set.parts[m]);
+    if (eksik.length) throw new Error('parça inmedi: ' + eksik.join(', '));
+    await Promise.all(Object.values(set.skinCache));
+    return { set, ayar };
+  },
+  /** Sahnede kim var: a ortada, b yanında (null: tek başına) */
+  kadro(a, b = null) {
+    for (const s of [cur, es]) if (s) s.model.visible = false;
+    cur = a.set;
+    cfg = a.ayar;
+    es = b?.set ?? null;
+    esCfg = b?.ayar ?? null;
+    for (const s of [cur, es]) if (s) scene.add(s.model), (s.model.visible = true), s.model.position.set(0, 0, 0);
+  },
+  /** Duruş baştan ve hep aynı tohumla kurulur: aynı avatar her seferinde aynı kareleri verir */
+  durus(set, ad, tohum) {
+    set.durusAd = null;
+    durusDegis(set, ad, tohum);
+    set.gecis = null;
+  },
+  /** Kayıt inip başlayana kadar bekler; null: dansı anında bırakır */
+  async dans(id) {
+    dans = id || null;
+    if (!dans) {
+      for (const s of [cur, es]) if (s) {
+        dansBaslat(s, null);
+        for (const a of s.dansBiten?.a ?? []) a.stop();
+        s.dansBiten = s.gecis = null;
+        s.dansK = 0;
+      }
+      dansW = 0;
+      return;
+    }
+    for (const s of [cur, es]) if (s) await dansYukle(s.man.beden, ciftDans.klip(dans, s, cur, es));
+    dansDagit();
+    await new Promise((r) => setTimeout(r));
+    if ([cur, es].some((s) => s && !s.dansAkt)) throw new Error('dans başlamadı: ' + id);
+  },
+  /** Bir adım (çizmeden): loop() ile aynı sıra, saat yerine verilen süreyle */
+  adim(t, dt, yaw) {
+    spin.yaw = spin.target = yaw;
+    spin.vel = 0;
+    cur.model.rotation.y = yaw;
+    animate(t, dt);
+    esCanlandir(t, dt);
+    if (es) gorsel.kutu(ES_X / 2 - 0.7, ES_X / 2 + 0.7, Math.max(cur.H, es.H));
+    else gorsel.kutu(0, 0, cur.H);
+  },
+  mendil: () => mendil?.mesh ?? null,
+});
+
 // ---------------- dış arayüz ----------------
 const api = {
   set: (c) => {
@@ -2972,6 +3055,11 @@ const api = {
     return Object.fromEntries(ids.map((id, i) => [id ?? '__yok', list[i]]));
   },
   manifest: async (beden) => (await loadSet(beden)).man,
+  // Hikâye kareleri (hikaye-poz.js): { ben, es, istenen?, kapat? } → PozSeti (src/lib/hikaye/tur.ts)
+  pozlar: async (istek) => {
+    const { pozlariCek } = await import('./hikaye-poz.js');
+    return pozlariCek(pozOrtam(), istek);
+  },
 };
 window.hohlaAvatar = api;
 // Geliştirme kancaları yalnızca yerel sunucuda (yayındaki sitede açık kalmasın)
@@ -3003,8 +3091,20 @@ window.addEventListener('message', async (e) => {
   if (m.type === 'duraklat') api.duraklat(m.data);
   if (m.type === 'portre') post('portre', { data: await api.portrait() });
   if (m.type === 'manifest') post('manifest', { data: await api.manifest(m.data) });
+  if (m.type === 'pozlar') pozGonder(m.data);
   if (m.type === 'onizle') post('onizleme', { istek: m.data.istek, data: await api.onizle(m.data) });
 });
+
+/** Pozlar büyük (~0,7 MB): her poz bitince ayrı ileti gider, sonda 'pozlar' */
+async function pozGonder({ istek = 0, ...v }) {
+  try {
+    await api.pozlar({ ...v, her: (ad, poz) => post('poz', { istek, ad, poz }) });
+    post('pozlar', { istek, tamam: true });
+  } catch (e) {
+    post('pozlar', { istek, tamam: false, mesaj: String(e) });
+  }
+}
+api.pozGonder = pozGonder; // telefonda injectJavaScript buradan çağırır
 
 // Yükleniyor yazısı da avatarın duracağı alanın ortasında dursun
 function yukYeri() {

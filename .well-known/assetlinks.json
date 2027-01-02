@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.bugu.cam",
+      "sha256_cert_fingerprints": [
+        "24:95:76:59:FC:7E:DC:AB:CA:01:BF:77:55:AD:3E:BE:77:2B:31:14:06:23:9B:01:FB:82:F6:33:1C:EE:62:E4"
+      ]
+    }
+  }
+]

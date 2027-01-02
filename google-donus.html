@@ -29,7 +29,9 @@
   history.replaceState(null, '', location.pathname);
   var state = new URLSearchParams(sonuc).get('state') || '';
   if (state.indexOf('a.') !== 0) { location.replace(state ? '/google#' + sonuc : '/'); return; }
-  var kuyruk = 'google?d=' + encodeURIComponent(sonuc);
+  // Uygulamadaki yönlendirici adresi iki kez çözüp yeniden ayırır: bir kez kodlanırsa sonuç içindeki & işaretinden bölünür
+  // ve kimlik kartı kaybolur. Üç kez kodlanınca ekrana bütün gelir (0.3.0 ve 0.3.1 de böyle okur).
+  var kuyruk = 'google?d=' + encodeURIComponent(encodeURIComponent(encodeURIComponent(sonuc)));
   // Android'de paket adı da yazılır: bugu:// adresini kendine alan başka bir uygulama açılamaz
   var android = /Android/i.test(navigator.userAgent);
   var hedef = android ? 'intent://' + kuyruk + '#Intent;scheme=bugu;package=app.bugu.cam;end' : 'bugu://' + kuyruk;

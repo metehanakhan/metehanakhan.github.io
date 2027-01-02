@@ -28,6 +28,7 @@
     const tur = p.ikon && p.ikon.tur;
     const svg = tur === 'karakter' ? guvenliSvg(p.ikon.svg) : null;
     const emoji = tur === 'emoji' && p.ikon.emoji ? String(p.ikon.emoji).slice(0, 16) : null;
+    yuz.style.backgroundSize = yuz.style.backgroundPosition = '';
     yuz.classList.toggle('karakter', !!svg);
     yuz.classList.toggle('emoji', !svg && !!emoji);
     if (svg) {
@@ -57,6 +58,12 @@
       yuz.textContent = emoji;
     } else if (tur !== 'harf' && p.portre) {
       yuz.style.backgroundImage = `url("${p.portre}")`;
+      // Yüz iğnenin ortasında: yerini uygulama bulur, yoksa biçemdeki eski yer kalır
+      const { boy, sol, ust } = p.portreYer || {};
+      if (boy > 1 && boy < 3 && Number.isFinite(sol) && Number.isFinite(ust)) {
+        yuz.style.backgroundSize = `${boy * 100}%`;
+        yuz.style.backgroundPosition = `${(sol / (1 - boy)) * 100}% ${(ust / (1 - boy)) * 100}%`;
+      }
       yuz.textContent = '';
     } else {
       yuz.style.backgroundImage = '';

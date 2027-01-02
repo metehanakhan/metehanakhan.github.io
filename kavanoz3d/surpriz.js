@@ -5,7 +5,7 @@
   'use strict';
   const { YER, ORTAK, TAM_VS } = g.Mekan, PI = Math.PI;
   const sinir = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), yum = (v) => { v = sinir(v); return v * v * (3 - 2 * v); };
-  const AY = [-0.74, 0.13], SU = -0.565, MASKE = { en: 320, boy: 240, x: 5, y: 7.5 }; // maske: pencere düzleminde x -5..5, y 0..7,5
+  const SU = -0.565, MASKE = { en: 320, boy: 240, x: 5, y: 7.5 }; // maske: pencere düzleminde x -5..5, y 0..7,5
 
   /* ---- buğu silinince görünen Boğaz: bir kez pişer ---- */
   const DIS_FS = ORTAK + `
@@ -155,7 +155,7 @@ void main(){
     camda(px, py) { const s = this.s, d = this.isin(px, py); if (d[2] > -0.01) return null; const k = (YER.pencere - s.goz[2]) / d[2], x = s.goz[0] + d[0] * k, y = s.goz[1] + d[1] * k; return y > 0.66 ? [x, y] : null; }
     isin(px, py) { const s = this.s, a = s.dunya(px, py, 1), b = s.goz; return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
     mumda(px, py) { const s = this.s, a = s.ekran([YER.mum[0], 0, YER.mum[1]]), b = s.ekran([YER.mum[0], 1.34, YER.mum[1]]), e = Math.max(30, s.ppu * 0.24); return Math.abs(px - a[0]) < e && py > b[1] - 6 && py < a[1] + 8; }
-    ayda(px, py) { const s = this.s, c = this.Eyer(AY); return Math.hypot(px - c[0], py - c[1]) < Math.max(28, s.ppu * 0.17); }
+    ayda(px, py) { const s = this.s, c = this.Eyer(s.mekan.ayYeri()); return Math.hypot(px - c[0], py - c[1]) < Math.max(28, s.ppu * 0.17); }
     Eyer(E) { const s = this.s, k = -(YER.pencere - s.goz[2]); return s.ekran([s.goz[0] + E[0] * k / 12, s.goz[1] + E[1] * k / 12, YER.pencere]); }
     lavda(px, py) { const s = this.s, a = s.ekran([YER.sise[0], 0.4, YER.sise[1]]), b = s.ekran([YER.sise[0], 1.75, YER.sise[1]]); return Math.abs(px - a[0]) < s.ppu * 0.36 && py > b[1] && py < a[1] + s.ppu * 0.3; }
     bagla(ana, { mesgul, alt }) {

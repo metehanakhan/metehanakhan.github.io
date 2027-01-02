@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr" data-sahne="6b7b84fe5e">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sesin camda</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <style>
+      @font-face {
+        font-family: 'Patrick Hand';
+        src: url(../ses-sahne/fonts/patrick-latin.woff2) format('woff2');
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0f1f26;
+      }
+      canvas {
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: 100vw;
+        opacity: 0;
+        transition: opacity 0.5s;
+      }
+      canvas.gorunur {
+        opacity: 1;
+      }
+      #ev {
+        transition: none;
+        visibility: hidden;
+      }
+      /* Dalganın toplanan ışığı ve kısa kuyruğu */
+      i {
+        position: fixed;
+        left: -26px;
+        top: -26px;
+        width: 52px;
+        height: 52px;
+        opacity: 0;
+        will-change: transform, opacity;
+        background: radial-gradient(circle, #fff3dc 0 5%, rgba(255, 206, 134, 0.85) 11%, rgba(255, 179, 87, 0.28) 30%, rgba(255, 179, 87, 0.08) 52%, transparent 70%);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-hidden="true"></canvas>
+    <script src="son.js?v=a68dd7337f"></script>
+    <script src="cam.js?v=a68dd7337f"></script>
+    <script src="dalga.js?v=a68dd7337f"></script>
+  </body>
+</html>

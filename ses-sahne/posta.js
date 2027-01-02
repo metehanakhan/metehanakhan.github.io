@@ -35,7 +35,8 @@
       this.A = arama;
       this.sakin = sakin;
       this.olay = olay;
-      this.ses = ses || (() => {});
+      // Hareketi azalt: kâğıt katlanmadan, süzülmeden yerine geçer, sesi de olmaz
+      this.ses = sakin || !ses ? () => {} : ses;
       this.hal = '';
       this.el = kap.querySelector('#kagitYazi');
       this.dugme = kap.querySelector('#kagitBitti');
@@ -373,10 +374,17 @@
         if (geri) tau = this.tau = max(0, (z === hz ? U.SON : this.tau) - hz * 1.55 * n);
         else tau = this.tau = min(U.SON, (z === hz ? 0 : this.tau) + hz * n);
         {
-          const E = [0.3, 0.56, 1.12, 1.36, 2.02, 2.76, 3.5],
+          // Her katın gözle görülür kıpırdadığı an: katlanırken açının ilk %5'i, açılırken son %5'i (ucak.js KAT).
+          // Hışırtı dosyada 30-54 ms sonra duyulur, o yüzden 30 ms önce başlar
+          const E = geri ? [0.82, 1.06, 1.61, 1.85, 2.56, 3.35, 4.12] : [0.24, 0.48, 1.09, 1.33, 1.98, 2.72, 3.54],
             o = this.tauO ?? tau;
           E.forEach((e, i) => {
-            if (o < e !== tau < e) this.ses('kat', i);
+            if (o < e === tau < e) return;
+            // Kâğıt açılırken iki katın arası çok kısalır: önceki hışırtı bitmeden yenisi başlamaz
+            const an = performance.now();
+            if (an - (this.katAni || 0) < 200) return;
+            this.katAni = an;
+            this.ses('kat', i);
           });
           this.tauO = tau;
         }

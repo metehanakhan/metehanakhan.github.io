@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- Sayfa Türkçe: Chrome'un otomatik çevirisi Türkçe metni İngilizce sanıp bozmasın ("Çar" → "Araba"). -->
+<html lang="tr" translate="no" class="notranslate">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <!-- iPhone'da "Ana Ekrana Ekle" ile uygulama gibi açılsın: tam ekran, kendi ikonu -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hohla" />
+    <meta name="theme-color" content="#0B0A0E" />
+    <!-- Simge: ?v= sürümü değişince tarayıcı ve iPhone eski simgeyi önbellekten getirmez. Uygulama içinde seçilen simge bunları değiştirir (lib/web-simge.ts). -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=e2" />
+    <link rel="icon" type="image/png" href="/simge/simge-e-96.png?v=e2" />
+    <link rel="manifest" href="/manifest.json?v=e4" />
+    <meta name="google" content="notranslate" />
+    <!-- Çizim motoru (8 MB) uygulama kodu inip çalışmayı beklemeden, sayfayla birlikte inmeye başlasın -->
+    <link rel="preload" href="/canvaskit.wasm?v=eb68c7a7f602d8cb" as="fetch" type="application/wasm" crossorigin />
+    <title>Hohla</title>
+    <link rel="preload" href="/_expo/static/js/web/_layout-25bc1564d03514da66e5f0a1ce372320.js" as="script" fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/_expo/static/js/web/_layout-fdd107b3379f226930f1ab98503a8d13.js" as="script" fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/_expo/static/js/web/index-e04aefdf3421d0d83bcffbab10eae21f.js" as="script" fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/assets/assets/fonts/PatrickHand.9967031f7b9e3055aa812b799da968f4.ttf" as="font" type="font/ttf" crossorigin fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf" as="font" type="font/ttf" crossorigin fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/300Light/BricolageGrotesque_300Light.a1f1439e622b6998c9b639bbf0a23f01.ttf" as="font" type="font/ttf" crossorigin fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.6586800789b30b19bbaeb349ca5d240a.ttf" as="font" type="font/ttf" crossorigin fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/500Medium/BricolageGrotesque_500Medium.1363130c7bdf956d164cb7e605619849.ttf" as="font" type="font/ttf" crossorigin fetchpriority="low" data-on-yukle />
+    <link rel="preload" href="/assets/node_modules/@expo-google-fonts/bricolage-grotesque/600SemiBold/BricolageGrotesque_600SemiBold.e5b5fc505484ff3ca24da73cba67c660.ttf" as="font" type="font/ttf" crossorigin fetchpriority="low" data-on-yukle />
+    <script data-on-yukle>try{new PerformanceObserver(function(l,g){if(!l.getEntries().some(function(e){return e.name.indexOf('/canvaskit.wasm')>0}))return;g.disconnect();var b=document.createElement('link');b.rel='preload';b.as='script';b.fetchPriority='low';b.href='/_expo/static/js/web/video-dans-temiz-2da149d2e87e3c5630a15dfb1cebc722.js';document.head.appendChild(b)}).observe({type:'resource',buffered:true})}catch(e){}</script>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+        /* İlk boyamada beyaz ya da eski mavi görünmesin: açılış sahnesinin zemini */
+        background-color: #0B0A0E;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* Uygulama gibi dursun: sayfa esnemesin/yenilenmesin, camda parmakla yazarken
+         sayfa kaymasın, iki parmakla yakınlaşmasın. Kaydırma alanları (ScrollView)
+         kendi kaydırma kapsamları olduğu için yine kayar. */
+      html,
+      body {
+        overscroll-behavior: none;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Basılı tutunca (hohlama yedeği) iPhone'un kopyala/kaydet menüsü açılmasın */
+      canvas {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: none;
+      }
+      /* Ayarlar'daki canlı önizlemeler yalnızca gösterir: tuvalleri dokunmayı yakalarsa parmak önizlemeye
+         (ya da tema kartına) denk gelince sayfa kaymıyordu. Orada dokunma altındaki sayfaya geçer;
+         kartlara dokunmak yine çalışır. Cama yazma ve oyunlardaki tuvaller etkilenmez. */
+      #ayarlar-kok canvas {
+        pointer-events: none;
+      }
+      /* Dokunma payı: react-native-web `hitSlop`u uygulamaz, iPhone'da geri, kapat, sil gibi 26-40'lık düğmeler
+         yazıldığından dar kalıyordu. Yalnız başına duran küçük düğmenin çevresine görünmez pay eklenir (en çok 8 px,
+         en fazla 44'e tamamlar). Yan yana düğmelerde (rozet sırası, harf tahtası) pay yok: komşusunun dokunuşunu almasın.
+         z-index -1: düğmenin içindeki öğelerin altında kalır, iç düğmeler önce dokunulur. */
+      @media (pointer: coarse) {
+        div[role='button']:not([dir]):not([role='button'] ~ *):not(:has(~ [role='button']))::before {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          top: max(-8px, min(0px, calc((100% - 44px) / 2)));
+          bottom: max(-8px, min(0px, calc((100% - 44px) / 2)));
+          left: max(-8px, min(0px, calc((100% - 44px) / 2)));
+          right: max(-8px, min(0px, calc((100% - 44px) / 2)));
+        }
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Uygulama inene kadar: siyah ekran yerine camda nefes alan küçük bir buğu. Uygulama çizilince kendiliğinden kalkar. */
+      #on-acilis {
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        font-family: -apple-system, system-ui, 'Segoe UI', sans-serif;
+        color: #d7e3e5;
+      }
+      #on-acilis i {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 45%, rgba(215, 227, 229, 0.34), rgba(215, 227, 229, 0.08) 58%, rgba(215, 227, 229, 0) 72%);
+        animation: on-nefes 2.6s ease-in-out infinite;
+      }
+      #on-acilis span {
+        font-size: 15px;
+        font-weight: 300;
+        letter-spacing: 0.34em;
+        padding-left: 0.34em;
+        opacity: 0.55;
+      }
+      @keyframes on-nefes {
+        0%,
+        100% {
+          transform: scale(0.82);
+          opacity: 0.45;
+        }
+        50% {
+          transform: scale(1.12);
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #on-acilis i {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Hohla'yı açmak için JavaScript'i etkinleştir.</noscript>
+    <div id="root"><div id="on-acilis" aria-hidden="true"><i></i><span>hohla</span></div></div>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer fetchpriority="high"></script><script src="/_expo/static/js/web/__common-32e7436b0e1e6aaa27573dea58e5c182.js" defer fetchpriority="high"></script><script src="/_expo/static/js/web/index-0a62c501acea2a3ddeb2090bf5916759.js" defer fetchpriority="high"></script>
+<script data-on-yukle>addEventListener('load',function(){setTimeout(function(){var c=navigator.connection;if(c&&c.saveData)return;["/_expo/static/js/web/takvim-e78230f5540771678d473ff6f9c84683.js","/_expo/static/js/web/oyunlar-28f82270736e0dbf526de4106e274d09.js","/_expo/static/js/web/anilar-10c7b911fabcab2753afeba3dcbf7c29.js","/_expo/static/js/web/harita-71c89f87c1e0703edd259aeab6fd6628.js","/_expo/static/js/web/biz-3fadcd5995f8e629886e04cbd67bacce.js","/_expo/static/js/web/avatar-ee5d4749264f8ee31bea17b6c99c4c88.js","/_expo/static/js/web/ayarlar-d6d86adad4c8faf4be9256c3ef6b8b63.js"].reduce(function(p,u){return p.then(function(){return fetch(u,{priority:'low'}).then(function(y){return y.blob()}).catch(function(){})})},Promise.resolve())},6000)})</script>
+  </body>
+</html>

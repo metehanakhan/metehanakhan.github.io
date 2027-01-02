@@ -1,47 +1,239 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<!-- Elle değiştirme: src/lib/aydinlatma-metni.ts'i düzelt, sonra node scripts/aydinlatma-uret.mts -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hohla gizlilik</title>
+<meta name="theme-color" content="#0B0F14">
+<title>Hohla aydınlatma ve gizlilik metni</title>
 <style>
-  html{background:#0B0A0E;color:#EDE8F2;font:17px/1.6 -apple-system,system-ui,Roboto,sans-serif}
-  main{max-width:640px;margin:0 auto;padding:48px 24px 72px}
-  h1{font-weight:300;font-size:34px;line-height:1.2;letter-spacing:-.6px;margin:0 0 8px}
-  h2{font-weight:600;font-size:18px;margin:32px 0 6px;color:#FFB27A}
-  p,ul{margin:0 0 12px;color:rgba(237,232,242,.8)}
-  ul{padding-left:20px} li{margin:0 0 6px}
-  a{color:#FFB27A} small{color:rgba(237,232,242,.6)}
+  *{box-sizing:border-box}
+  html{background:#0B0F14;color:#EDE8F2;font:16px/1.5 -apple-system,system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  body{margin:0;background:linear-gradient(rgba(255,178,122,.2),rgba(255,178,122,.07) 210px,rgba(255,178,122,0) 420px) no-repeat}
+  main{max-width:640px;margin:0 auto;padding:44px 20px 64px}
+  .k{margin:0;color:#FFB27A;font-size:14px;font-weight:500}
+  h1{font-weight:300;font-size:34px;line-height:1.15;letter-spacing:-.8px;margin:4px 0 20px}
+  h2{font-weight:500;font-size:20px;line-height:1.3;margin:32px 0 12px}
+  p{margin:0;color:rgba(237,232,242,.8)} b{color:#EDE8F2;font-weight:600} a{color:#FFB27A}
+  svg{width:22px;height:22px;fill:currentColor;display:block;flex:none}
+  .o{padding:18px;border-radius:24px;background:rgba(255,178,122,.1);border:1px solid rgba(255,178,122,.24)}
+  .o ul{list-style:none;margin:0;padding:0} .o li{display:flex;gap:12px;margin:0 0 13px;font-weight:500} .o svg{color:#FFB27A;margin-top:1px}
+  .o p{padding-top:14px;border-top:1px solid rgba(255,178,122,.2);font-size:14px}
+  .g{margin:22px 0 0} button:not([hidden]){all:unset;cursor:pointer;color:#FFB27A;font-weight:600;font-size:15px;padding:10px 0}
+  details{margin:0 0 10px;border-radius:20px;border:1px solid rgba(237,232,242,.1);background:rgba(237,232,242,.05)}
+  details[open]{background:rgba(237,232,242,.075);border-color:color-mix(in srgb,var(--r) 34%,transparent)}
+  summary{display:flex;align-items:center;gap:13px;min-height:68px;padding:14px 16px 14px 14px;cursor:pointer;list-style:none;border-radius:20px;-webkit-tap-highlight-color:transparent}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;flex:none;border:solid rgba(237,232,242,.62);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .18s}
+  details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+  summary:focus-visible,button:focus-visible{outline:2px solid #FFB27A;outline-offset:2px}
+  summary i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;color:var(--r);background:rgba(237,232,242,.07);background:color-mix(in srgb,var(--r) 14%,transparent)}
+  summary b{display:block;font-size:16.5px;line-height:1.35} summary small{display:block;font-size:14px;line-height:1.4;color:rgba(237,232,242,.68)}
+  details div{padding:2px 16px 18px;font-size:15px} details div p+p{margin-top:13px}
+  .d{padding-top:12px;border-top:1px solid rgba(237,232,242,.1);font-size:13px;color:rgba(237,232,242,.62)} .d em{font-style:normal;font-weight:500;color:var(--r)}
+  .s{margin-top:26px;font-size:13px;color:rgba(237,232,242,.62)}
+  .h{margin-top:28px;padding-top:18px;border-top:1px solid rgba(237,232,242,.1)} .h h2{margin:0 0 6px;font-size:15px} .h p{font-size:13px;color:rgba(237,232,242,.62);margin:0 0 6px} .h a{display:inline-block;padding:10px 0}
+  @media (prefers-reduced-motion:reduce){summary::after{transition:none}}
+  @media print{html,body,p,b,small,h1,h2,.d,.s,summary small{background:none;color:#000}details::details-content{content-visibility:visible;block-size:auto}button{display:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Gizlilik</h1>
-<p><small>Hohla · Son güncelleme: 31 Aralık 2026</small></p>
-<p>Hohla iki kişilik bir uygulamadır. Yazdıkların sana ve sevgiline aittir; reklam için kullanılmaz, satılmaz.</p>
-
-<h2>Neleri saklıyoruz</h2>
+<p class="k">Hohla · Aydınlatma metni</p>
+<h1>Kişisel verilerinizi nasıl kullanıyoruz?</h1>
+<div class="o">
 <ul>
-  <li><b>Hesap:</b> adın, e-posta adresin, şifrenin geri çevrilemeyen özeti, kayıt ve giriş zamanların.</li>
-  <li><b>Google ile girersen:</b> Google hesabının kimlik numarası, adın, e-posta adresin ve profil resminin adresi. Yalnız seni tanımak için kullanılır. Gmail’ine, kişilerine ya da dosyalarına erişmeyiz.</li>
-  <li><b>Birlikte yaptıklarınız:</b> yazılar, çizimler, fotoğraflar, ses kayıtları, notlar, planlar, oyunlar ve ayarlarınız.</li>
-  <li><b>Ay takvimi:</b> yalnız sen açarsan. Günlerin telefonunda şifrelenir, anahtarı yalnız sendedir. Sevgiline izin verdiğin ipucu ve senin yolladığın çağrı gider. “Sarıl bana” gibi çağrılar şifrelenmez.</li>
-  <li><b>Konum:</b> yalnız sen açarsan, sevgilinle paylaşmak ve hava durumunu göstermek için.</li>
-  <li><b>Bildirimler:</b> açarsan, cihazının bildirim adresi.</li>
-  <li><b>Hata raporu:</b> sunucu uzun süre yanıt vermezse teknik ayrıntısı kendiliğinden gider. Ekran görüntüsü ve notun yalnız sen “Bildir”e basarsan gönderilir.</li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.84 3.02Q7.59 2.93 8.34 3.07Q9 3.16 9.66 3.49Q10.59 3.91 11.44 4.76L12 5.32L12.56 4.76Q13.41 3.91 14.3 3.49Q15.33 3.02 16.55 3.02Q17.77 3.02 18.8 3.54Q19.59 3.91 20.2 4.52Q21.28 5.65 21.66 7.29Q21.75 7.66 21.75 8.41Q21.75 9.96 21.28 11.37Q20.11 14.88 16.22 18.21Q13.73 20.27 12.61 20.84Q12.38 20.98 12 20.98Q11.63 20.98 11.39 20.84Q11.16 20.7 10.59 20.32Q6.61 17.51 4.66 14.98Q2.72 12.45 2.3 9.54Q2.25 9.16 2.25 8.41Q2.25 7.66 2.34 7.29Q2.77 5.37 4.22 4.15Q5.39 3.16 6.84 3.02ZM8.11 4.52Q8.11 4.52 8.11 4.52Q7.92 4.52 7.48 4.5Q7.03 4.48 6.89 4.52Q5.53 4.76 4.69 5.79Q4.03 6.54 3.84 7.57Q3.75 7.95 3.77 8.63Q3.8 9.3 3.84 9.68Q4.22 11.84 5.63 13.78Q7.03 15.73 9.75 17.84Q10.69 18.59 11.67 19.24Q11.67 19.24 12 19.48L12.33 19.24Q15.98 16.76 17.91 14.41Q19.5 12.4 20.02 10.34Q20.39 8.7 20.16 7.57Q19.97 6.59 19.36 5.84Q18.66 4.95 17.53 4.62Q16.78 4.38 15.94 4.52Q13.97 4.85 12.66 7.1Q12.42 7.48 12 7.48Q11.58 7.48 11.34 7.1Q10.03 4.9 8.11 4.52Z"/></svg><span>Paylaştığınız içerikler reklam amacıyla kullanılmaz ve satılmaz.</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.83 1.57Q11.95 1.38 13.08 1.57Q16.64 2.09 18.47 5.04Q19.92 7.34 19.31 10.24Q18.47 14.55 13.78 21.12Q13.03 22.15 12.66 22.34Q12 22.66 11.34 22.34Q10.97 22.15 10.22 21.12Q6.19 15.45 4.97 11.37Q4.13 8.65 4.88 6.45Q5.48 4.52 7.08 3.21Q8.67 1.9 10.83 1.57ZM12.56 3.02Q11.95 2.98 11.34 3.02Q9.47 3.21 8.02 4.43Q6.56 5.65 6.14 7.38Q5.77 9.07 6.56 11.41Q7.59 14.46 10.41 18.73Q11.91 20.93 12 20.93Q12.05 20.93 12.87 19.76Q13.69 18.59 14.16 17.84Q17.39 12.77 17.91 9.73Q18.42 6.63 16.17 4.57Q14.63 3.21 12.56 3.02ZM11.48 6.02Q12.14 5.88 12.84 6.12Q14.39 6.54 14.91 8.13Q15.14 8.98 14.91 9.82Q14.39 11.37 12.84 11.88Q12 12.12 11.16 11.88Q9.61 11.37 9.09 9.82Q8.86 8.98 9.09 8.13Q9.66 6.35 11.48 6.02ZM12.66 7.62Q12.66 7.62 12.66 7.62Q12.42 7.52 12.05 7.5Q11.67 7.48 11.53 7.57Q10.92 7.76 10.64 8.37Q10.55 8.55 10.55 8.98Q10.55 9.4 10.64 9.63Q11.16 10.62 12.23 10.48Q12.98 10.34 13.36 9.63Q13.45 9.4 13.45 8.98Q13.45 8.55 13.36 8.37Q13.13 7.85 12.66 7.62Z"/></svg><span>Konumunuz ve ay takviminiz, yalnızca siz açarsanız işlenir.</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.58 2.27Q13.41 2.09 14.63 3.26Q15.52 4.15 15.7 5.41Q15.75 5.84 15.75 8.58Q15.75 11.32 15.7 11.74Q15.52 12.87 14.79 13.69Q14.06 14.51 12.98 14.84Q12.61 14.93 12 14.93Q11.16 14.93 10.41 14.6Q9.84 14.32 9.38 13.85Q8.63 13.15 8.34 12.02Q8.25 11.7 8.25 8.77Q8.25 5.84 8.3 5.51Q8.44 4.2 9.38 3.28Q10.31 2.37 11.58 2.27ZM12.56 3.82Q11.67 3.59 10.97 4.01Q10.31 4.29 10.03 4.9Q9.84 5.27 9.8 5.72Q9.75 6.16 9.75 8.55Q9.75 11.46 9.84 11.74Q9.94 12.26 10.38 12.73Q10.83 13.2 11.34 13.38Q11.95 13.57 12.56 13.38Q13.17 13.24 13.62 12.77Q14.06 12.3 14.16 11.74Q14.25 11.46 14.25 8.58Q14.25 5.7 14.16 5.41Q14.06 4.85 13.59 4.38Q13.13 3.91 12.56 3.82ZM5.72 9.07Q5.72 9.07 5.72 9.07Q6.38 8.74 6.7 9.45Q6.75 9.59 6.75 10.62Q6.75 12.49 7.36 13.62Q7.97 14.84 9.09 15.59Q10.22 16.34 11.58 16.43Q13.17 16.57 14.55 15.8Q15.94 15.02 16.69 13.62Q17.25 12.49 17.25 10.62Q17.25 9.59 17.3 9.45Q17.44 9.16 17.72 9.02Q18.05 8.93 18.33 9.07Q18.61 9.21 18.7 9.54Q18.75 9.68 18.75 10.78Q18.75 11.88 18.7 12.21Q18.42 13.8 17.48 15.12Q16.69 16.29 15.52 16.99Q14.34 17.7 13.13 17.88Q12.98 17.88 12.89 17.93Q12.89 17.93 12.75 17.93L12.75 19.1L12.75 20.23L13.88 20.23Q15 20.23 15.19 20.27Q15.61 20.37 15.73 20.79Q15.84 21.21 15.52 21.49Q15.38 21.63 15.21 21.68Q15.05 21.73 12 21.73Q8.95 21.73 8.79 21.68Q8.63 21.63 8.48 21.49Q8.16 21.21 8.27 20.79Q8.39 20.37 8.81 20.27Q9 20.23 10.13 20.23Q10.13 20.23 11.25 20.23L11.25 19.1L11.25 17.93L11.11 17.93Q11.02 17.88 10.88 17.88Q8.81 17.55 7.24 15.98Q5.67 14.41 5.3 12.21Q5.25 11.88 5.25 10.78Q5.25 9.68 5.3 9.54Q5.39 9.21 5.72 9.07Z"/></svg><span>Cama hohladığınızda ses kaydı yapılmaz.</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.63 1.48Q12.61 1.38 14.06 1.66Q16.64 2.18 18.7 3.89Q20.77 5.6 21.75 8.04Q23.02 11.27 22.15 14.63Q21.28 17.98 18.61 20.13Q15.42 22.66 11.44 22.45Q7.45 22.24 4.59 19.38Q1.78 16.57 1.5 12.59Q1.36 9.68 2.72 7.1Q3.7 5.18 5.39 3.82Q7.03 2.46 9.05 1.9Q10.08 1.62 11.63 1.48ZM11.2 6.73Q11.25 6.73 11.25 4.95L11.2 3.16L11.02 3.26Q10.13 3.68 9.42 4.8Q8.58 6.02 8.67 6.21Q8.72 6.35 10.03 6.59Q11.16 6.77 11.2 6.73ZM13.45 3.54Q13.17 3.35 12.98 3.26L12.75 3.12L12.75 4.95Q12.75 6.73 12.8 6.73Q13.13 6.73 14.06 6.54Q15.28 6.3 15.33 6.21Q15.42 6.02 14.58 4.8Q14.06 3.96 13.45 3.54ZM8.02 4.2Q8.06 4.1 8.11 4.01Q8.16 3.91 8.18 3.87Q8.2 3.82 8.2 3.82Q8.2 3.82 7.78 4.05Q7.08 4.43 6.47 4.85L6.23 5.09L6.42 5.18Q7.17 5.65 7.22 5.6Q7.22 5.6 7.48 5.09Q7.73 4.57 8.02 4.2ZM16.22 4.05Q15.8 3.82 15.8 3.82Q15.8 3.82 15.82 3.87Q15.84 3.91 15.89 4.01Q15.94 4.1 15.98 4.2Q16.27 4.57 16.52 5.09Q16.78 5.6 16.78 5.6Q16.83 5.65 17.58 5.18L17.77 5.09L17.53 4.85Q16.92 4.38 16.22 4.05ZM5.44 6.35Q5.2 6.21 5.18 6.19Q5.16 6.16 4.92 6.45Q3.7 7.95 3.28 9.82Q3.05 10.76 3.05 11.13Q3.05 11.23 4.5 11.23L6 11.23L6.05 10.57Q6.14 9.02 6.56 7.52Q6.7 7.01 6.66 7.01Q6.47 7.01 5.44 6.35ZM19.55 7.05Q19.27 6.63 19.03 6.4L18.84 6.16L18.56 6.3Q17.53 7.01 17.34 7.01Q17.3 7.01 17.44 7.52Q17.86 9.02 17.95 10.57L18 11.23L19.5 11.23Q20.95 11.23 20.95 11.13Q20.95 10.76 20.72 9.82Q20.39 8.32 19.55 7.05ZM8.44 7.76Q8.2 7.66 8.16 7.62Q8.11 7.62 8.09 7.69Q8.06 7.76 7.97 7.99Q7.64 9.3 7.55 10.57Q7.5 10.9 7.5 11.04L7.45 11.23L9.38 11.23L11.25 11.23L11.25 9.73L11.25 8.23L10.88 8.18Q9.66 8.13 8.44 7.76ZM16.03 7.99Q15.89 7.62 15.87 7.62Q15.84 7.62 15.66 7.71Q14.48 8.09 13.13 8.18L12.75 8.23L12.75 9.73L12.75 11.23L14.63 11.23L16.55 11.23L16.5 11.04Q16.5 10.9 16.45 10.57Q16.36 9.3 16.03 7.99ZM6.05 13.38L6 12.73L4.5 12.73Q3.05 12.73 3.05 12.82Q3.05 13.2 3.28 14.13Q3.75 16.05 4.97 17.55L5.16 17.79L5.53 17.55Q5.86 17.32 6.26 17.13Q6.66 16.95 6.68 16.92Q6.7 16.9 6.56 16.43Q6.14 14.93 6.05 13.38ZM11.25 14.23L11.25 12.73L9.38 12.73L7.45 12.73L7.5 12.91Q7.5 13.05 7.55 13.38Q7.64 14.65 7.97 15.96Q8.06 16.2 8.09 16.27Q8.11 16.34 8.16 16.34Q8.58 16.15 9.61 15.94Q10.64 15.73 11.06 15.73L11.25 15.73ZM16.5 12.91L16.55 12.73L14.63 12.73L12.75 12.73L12.75 14.23L12.75 15.73L12.94 15.73Q13.36 15.73 14.39 15.94Q15.42 16.15 15.84 16.34Q15.89 16.34 15.91 16.27Q15.94 16.2 16.03 15.96Q16.36 14.65 16.45 13.38Q16.5 13.05 16.5 12.91ZM20.95 12.82Q20.95 12.73 19.5 12.73L18 12.73L17.95 13.38Q17.86 14.88 17.44 16.38Q17.3 16.9 17.32 16.92Q17.34 16.95 17.74 17.13Q18.14 17.32 18.47 17.55L18.84 17.79L19.03 17.55Q20.25 16.05 20.72 14.13Q20.95 13.2 20.95 12.82ZM11.25 19.01Q11.25 18.49 11.25 18.14Q11.25 17.79 11.23 17.58Q11.2 17.37 11.2 17.3Q11.2 17.23 11.2 17.23Q10.45 17.27 9.56 17.46Q8.67 17.65 8.67 17.74Q8.58 17.93 9.42 19.15Q10.17 20.27 11.02 20.7L11.25 20.84ZM13.27 17.27Q12.98 17.27 12.89 17.23L12.75 17.23L12.75 19.01L12.75 20.84L12.98 20.7Q13.83 20.27 14.58 19.15Q15.42 17.93 15.33 17.74Q15.33 17.7 14.53 17.51Q13.73 17.32 13.27 17.27ZM7.48 18.87Q7.22 18.35 7.22 18.35Q7.17 18.35 6.73 18.61Q6.28 18.87 6.28 18.91Q6.28 19.05 7.31 19.66Q8.11 20.13 8.2 20.13Q8.2 20.13 8.18 20.09Q8.16 20.04 8.11 19.95Q8.06 19.85 8.02 19.76Q7.73 19.38 7.48 18.87ZM17.16 18.54Q17.16 18.54 17.16 18.54Q16.83 18.35 16.8 18.35Q16.78 18.35 16.52 18.84Q16.27 19.34 16.03 19.71Q15.94 19.85 15.89 19.95Q15.84 20.04 15.82 20.09Q15.8 20.13 15.8 20.13Q15.8 20.13 16.22 19.9Q17.11 19.48 17.58 19.01Q17.58 19.01 17.72 18.91L17.63 18.82Q17.53 18.73 17.16 18.54Z"/></svg><span>Verileriniz yurt dışındaki sunucularda saklanır.</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.56 1.57Q9.75 1.52 12.05 1.52L14.39 1.52L14.67 1.66Q15.38 1.99 15.66 2.74Q15.75 2.98 15.75 3.73L15.75 4.48L18.09 4.48Q20.44 4.48 20.58 4.57Q20.81 4.71 20.95 4.95Q21.14 5.37 20.77 5.74Q20.58 5.98 19.92 5.98L19.45 5.98L18.98 13.24Q18.56 20.46 18.47 20.79Q18.19 21.96 17.02 22.38L16.69 22.48L12 22.48L7.31 22.48L6.98 22.38Q5.58 21.87 5.44 20.27Q5.39 19.85 4.97 12.91L4.55 5.98L4.08 5.98Q3.61 5.98 3.52 5.93Q3.19 5.84 3.05 5.51Q2.95 5.23 3.09 4.92Q3.23 4.62 3.52 4.52Q3.56 4.48 5.91 4.48L8.25 4.48L8.25 3.73Q8.25 2.98 8.34 2.74Q8.67 1.85 9.56 1.57ZM14.16 3.12L14.06 2.98L12.05 2.98Q10.08 2.98 9.98 3.02Q9.75 3.12 9.75 3.87L9.75 4.48L12 4.48L14.25 4.48L14.25 3.87Q14.25 3.21 14.16 3.12ZM17.95 6.16L17.95 5.98L12 5.98L6.05 5.98L6.05 6.21Q6.09 6.45 6.52 13.38Q6.84 18.87 6.91 19.73Q6.98 20.6 7.17 20.74Q7.22 20.84 7.38 20.91Q7.55 20.98 12 20.98Q16.45 20.98 16.64 20.88Q16.97 20.74 17.06 20.23Q17.06 19.9 17.48 13.13Q17.91 6.35 17.95 6.16ZM8.3 7.57Q8.39 7.52 8.63 7.5Q8.86 7.48 8.95 7.57Q9.23 7.71 9.33 7.95Q9.38 8.04 9.56 13.34Q9.75 18.63 9.75 18.82Q9.66 19.48 9 19.48Q8.44 19.48 8.3 18.91Q8.25 18.77 8.06 13.43Q7.88 8.09 7.92 7.95Q8.06 7.71 8.3 7.57ZM11.63 7.62Q11.86 7.43 12.16 7.5Q12.47 7.57 12.66 7.85L12.75 7.99L12.75 13.48L12.75 18.96L12.66 19.1Q12.42 19.48 12 19.48Q11.58 19.48 11.34 19.1L11.25 18.96L11.25 13.48L11.25 7.99L11.34 7.85Q11.44 7.71 11.63 7.62ZM15 7.57Q15 7.57 15 7.57Q15.14 7.48 15.42 7.52Q15.89 7.52 16.03 7.95Q16.03 7.95 16.13 8.13L15.94 13.48Q15.75 18.77 15.7 18.91Q15.61 19.2 15.38 19.38Q15.05 19.57 14.67 19.41Q14.3 19.24 14.25 18.82Q14.25 18.63 14.44 13.34Q14.63 8.04 14.67 7.95Q14.77 7.71 15 7.57Z"/></svg><span>Hesabınızı istediğiniz zaman silebilirsiniz.</span></li>
 </ul>
+<p>Veri sorumlusu: <b>Metehan Akhan</b><br><a href="mailto:hohlaresmi@gmail.com">hohlaresmi@gmail.com</a></p>
+</div>
+<p class="g">Hangi verinizin hangi amaçla işlendiği, kimlere aktarıldığı ve haklarınız aşağıda açıklanmıştır. Ayrıntısını okumak istediğiniz başlığa dokununuz.</p>
+<button type="button" id="hepsi" hidden>Tümünü aç</button>
 
-<h2>Kim görebilir</h2>
-<p>Paylaştıklarını sevgilin, davet ettiğin oyunu misafirin görür. Uygulamanın yöneticisi panelde adları, e-posta adreslerini, kimin kiminle eşleştiğini, kayıt ve giriş zamanlarını, hangi bölümlerin kullanıldığını ve hata raporlarını görür; yazılar, fotoğraflar ve mektuplar panelde gösterilmez. İçerik sunucuda korunarak durur, ama ay takvimindeki günler dışında uçtan uca şifreli değildir.</p>
+<section style="--r:#FFB27A">
+<h2 id="bilgiler">İşlenen veriler ve amaçları</h2>
+<details id="hesap">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.11 1.57Q11.95 1.43 12.84 1.57Q14.39 1.8 15.47 2.88Q16.97 4.38 16.88 6.59Q16.83 7.85 16.22 9.07Q15.8 9.96 15.05 10.66Q14.11 11.55 12.94 11.88Q12 12.12 11.06 11.88Q9.84 11.55 8.86 10.52Q7.64 9.3 7.22 7.57Q7.13 7.15 7.13 6.45Q7.13 5.74 7.22 5.32Q7.5 3.96 8.39 2.98Q9.52 1.85 11.11 1.57ZM12.89 3.12Q12.14 2.88 11.44 3.02Q10.41 3.16 9.7 3.82Q8.48 4.95 8.63 6.73Q8.72 7.62 9.14 8.41Q9.75 9.73 10.88 10.2Q12.66 10.99 14.16 9.45Q15.38 8.18 15.38 6.4Q15.38 5.51 15.05 4.85Q14.39 3.49 12.89 3.12ZM10.69 13.57Q11.11 13.52 11.98 13.52Q12.84 13.52 13.27 13.57Q15.38 13.8 17.11 14.7Q21 16.62 21.7 20.51Q21.75 20.88 21.75 21.16Q21.52 22.29 20.48 22.48Q20.2 22.48 12 22.48Q3.8 22.48 3.52 22.48Q2.48 22.29 2.25 21.16Q2.25 20.88 2.3 20.51Q3 16.62 6.89 14.7Q8.63 13.8 10.69 13.57ZM12.75 15.02Q12.75 15.02 12.75 15.02Q9.75 14.79 7.29 16.15Q4.83 17.51 4.03 19.85Q3.75 20.6 3.75 20.88Q3.75 20.98 12 20.98Q20.25 20.98 20.25 20.88Q20.25 20.32 19.73 19.24Q18.89 17.46 17.04 16.34Q15.19 15.21 12.75 15.02Z"/></svg></i><span><b>Hesap bilgileriniz</b><small>Hesabınızı açmak ve sizi tanımak için işlenir.</small></span></summary>
+<div>
+<p><b>E-posta ile kayıt</b><br>Adınız, e-posta adresiniz, kayıt ve giriş zamanlarınız işlenir. Şifrenizin kendisi değil, geri çevrilemeyen özeti saklanır.</p>
+<p><b>Google ile giriş</b><br>Google hesabınızın kimlik numarası, adınız, e-posta adresiniz ve profil resminizin adresi işlenir. Gmail’inize, kişilerinize ve dosyalarınıza erişilmez.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, Hohla’yı size sunabilmemiz, yani aramızdaki sözleşmenin kurulması ve yerine getirilmesi için gereklidir (KVKK m. 5/2-c).</p>
+</div>
+</details>
+<details id="birlikte">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.25 1.57Q2.53 1.52 10.59 1.52L18.61 1.52L18.94 1.62Q19.59 1.85 20.11 2.37Q21 3.26 21 4.66L21 5.23L21.28 5.23Q22.22 5.32 22.92 5.88Q23.63 6.45 23.91 7.38Q24 7.62 24 13.71Q24 18.91 23.98 19.62Q23.95 20.32 23.67 20.84Q23.53 21.26 23.13 21.63Q22.73 22.01 22.41 22.15Q21.89 22.43 21.09 22.45Q20.3 22.48 13.9 22.48Q7.5 22.48 6.68 22.45Q5.86 22.43 5.39 22.2Q4.69 21.82 4.22 21.14Q3.75 20.46 3.75 19.76L3.75 19.52L3.14 19.48Q2.53 19.48 2.34 19.43Q1.5 19.2 0.87 18.56Q0.23 17.93 0.05 17.09Q0 16.76 0 10.48Q0 4.2 0.05 3.87Q0.23 3.02 0.82 2.41Q1.41 1.8 2.25 1.57ZM18.28 3.02Q18.09 2.98 10.48 2.98Q2.86 2.98 2.67 3.02Q1.97 3.16 1.64 3.87L1.55 4.05L1.55 10.43Q1.5 16.76 1.59 16.95Q1.83 17.65 2.58 17.88Q2.81 17.98 3.28 17.98L3.75 17.98L3.75 12.87Q3.75 8.6 3.77 7.97Q3.8 7.34 4.03 6.87Q4.59 5.74 5.77 5.37Q5.95 5.32 6.3 5.27Q6.66 5.23 13.08 5.23L19.5 5.23L19.45 4.66Q19.45 4.05 19.36 3.87Q19.03 3.16 18.28 3.02ZM21.7 6.87L21.47 6.77L13.92 6.73Q6.38 6.73 6.19 6.82Q5.77 6.96 5.53 7.29Q5.3 7.62 5.27 8.09Q5.25 8.55 5.25 12.16Q5.25 16.48 5.27 16.48Q5.3 16.48 7.43 14.58Q9.56 12.68 9.75 12.54Q10.22 12.26 10.78 12.21Q11.2 12.21 11.44 12.26Q11.86 12.35 12.16 12.61Q12.47 12.87 13.64 13.99Q15.19 15.49 15.75 16.05L16.41 16.71L17.02 16.1Q17.86 15.3 18.28 15.16Q18.94 14.93 19.55 15.12Q19.92 15.21 20.2 15.4Q20.48 15.59 21.56 16.48L22.5 17.27L22.45 12.49L22.45 7.71L22.36 7.52Q22.13 7.05 21.7 6.87ZM17.02 8.13Q17.44 8.04 17.91 8.13Q18.14 8.18 18.47 8.32Q19.08 8.65 19.41 9.28Q19.73 9.91 19.64 10.57Q19.55 11.27 19.03 11.79Q18.52 12.3 17.81 12.45Q16.5 12.63 15.73 11.58Q14.95 10.52 15.52 9.35Q15.7 8.93 16.15 8.58Q16.59 8.23 17.02 8.13ZM17.81 9.68Q17.25 9.4 16.88 9.96Q16.78 10.05 16.83 10.29Q16.88 10.95 17.48 10.95Q17.86 10.95 18.05 10.66Q18.23 10.43 18.14 10.1Q18.09 9.82 17.81 9.68ZM11.25 13.8Q11.02 13.66 10.73 13.76Q10.55 13.8 7.73 16.29L5.25 18.49L5.25 19.2Q5.25 19.9 5.39 20.13Q5.63 20.65 6.09 20.84L6.28 20.98L9.23 20.98L12.14 20.98L13.73 19.38L15.33 17.79L13.36 15.82Q11.34 13.85 11.25 13.8ZM19.27 16.62Q19.27 16.62 19.27 16.62Q19.08 16.52 18.8 16.57Q18.61 16.62 15.89 19.34Q15.89 19.34 14.25 20.98L17.77 20.98Q20.63 20.98 21.09 20.95Q21.56 20.93 21.8 20.79Q22.22 20.51 22.41 20.09Q22.5 19.85 22.5 19.52Q22.5 19.52 22.5 19.2L20.95 17.93Q19.45 16.66 19.27 16.62Z"/></svg></i><span><b>Paylaştığınız içerikler</b><small>Partnerinize göstermek için işlenir.</small></span></summary>
+<div>
+<p><b>İçerikler</b><br>Yazılarınız, çizimleriniz, fotoğraflarınız, mektuplarınız, notlarınız, planlarınız, önemli günleriniz, sorularınız, oyunlarınız, avatarlarınız ve ayarlarınız saklanır.</p>
+<p><b>Amaç</b><br>Bu içerikler, partnerinize gösterilmesi ve telefon değiştirdiğinizde geri getirilebilmesi için saklanır.</p>
+<p><b>Misafir oyuncular</b><br>Oyuna davet ettiğiniz kişinin yazdığı ad ve birlikte oynadığınız oyunlar, oyunun oynanabilmesi için işlenir.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, Hohla’yı size sunabilmemiz, yani aramızdaki sözleşmenin kurulması ve yerine getirilmesi için gereklidir (KVKK m. 5/2-c).</p>
+</div>
+</details>
+<details id="ses">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.58 2.27Q13.41 2.09 14.63 3.26Q15.52 4.15 15.7 5.41Q15.75 5.84 15.75 8.58Q15.75 11.32 15.7 11.74Q15.52 12.87 14.79 13.69Q14.06 14.51 12.98 14.84Q12.61 14.93 12 14.93Q11.16 14.93 10.41 14.6Q9.84 14.32 9.38 13.85Q8.63 13.15 8.34 12.02Q8.25 11.7 8.25 8.77Q8.25 5.84 8.3 5.51Q8.44 4.2 9.38 3.28Q10.31 2.37 11.58 2.27ZM12.56 3.82Q11.67 3.59 10.97 4.01Q10.31 4.29 10.03 4.9Q9.84 5.27 9.8 5.72Q9.75 6.16 9.75 8.55Q9.75 11.46 9.84 11.74Q9.94 12.26 10.38 12.73Q10.83 13.2 11.34 13.38Q11.95 13.57 12.56 13.38Q13.17 13.24 13.62 12.77Q14.06 12.3 14.16 11.74Q14.25 11.46 14.25 8.58Q14.25 5.7 14.16 5.41Q14.06 4.85 13.59 4.38Q13.13 3.91 12.56 3.82ZM5.72 9.07Q5.72 9.07 5.72 9.07Q6.38 8.74 6.7 9.45Q6.75 9.59 6.75 10.62Q6.75 12.49 7.36 13.62Q7.97 14.84 9.09 15.59Q10.22 16.34 11.58 16.43Q13.17 16.57 14.55 15.8Q15.94 15.02 16.69 13.62Q17.25 12.49 17.25 10.62Q17.25 9.59 17.3 9.45Q17.44 9.16 17.72 9.02Q18.05 8.93 18.33 9.07Q18.61 9.21 18.7 9.54Q18.75 9.68 18.75 10.78Q18.75 11.88 18.7 12.21Q18.42 13.8 17.48 15.12Q16.69 16.29 15.52 16.99Q14.34 17.7 13.13 17.88Q12.98 17.88 12.89 17.93Q12.89 17.93 12.75 17.93L12.75 19.1L12.75 20.23L13.88 20.23Q15 20.23 15.19 20.27Q15.61 20.37 15.73 20.79Q15.84 21.21 15.52 21.49Q15.38 21.63 15.21 21.68Q15.05 21.73 12 21.73Q8.95 21.73 8.79 21.68Q8.63 21.63 8.48 21.49Q8.16 21.21 8.27 20.79Q8.39 20.37 8.81 20.27Q9 20.23 10.13 20.23Q10.13 20.23 11.25 20.23L11.25 19.1L11.25 17.93L11.11 17.93Q11.02 17.88 10.88 17.88Q8.81 17.55 7.24 15.98Q5.67 14.41 5.3 12.21Q5.25 11.88 5.25 10.78Q5.25 9.68 5.3 9.54Q5.39 9.21 5.72 9.07Z"/></svg></i><span><b>Ses kayıtlarınız</b><small>Partnerinize ulaştırmak için işlenir.</small></span></summary>
+<div>
+<p><b>Bıraktığınız ses</b><br>Ses kaydınız, kayda eklediğiniz yazı ve gönderdiğiniz yazılı mesajlar saklanır.</p>
+<p><b>Cama hohlama</b><br>Mikrofon yalnızca nefesinizi ölçer; ses kaydedilmez.</p>
+<p><b>Konuşmanın yazıya çevrilmesi</b><br>Bu özellik, destekleyen Android telefonlarda “Serbest konuş” seçildiğinde çalışır. Çeviri telefonunuzun içinde yapılır; sesiniz bu amaçla telefonunuzun dışına gönderilmez. Oluşan yazı, siz kaydedene kadar kimseye iletilmez.</p>
+<p><b>Google’a iletilen teknik bilgiler</b><br>Çeviriyi yapan Google yazılımı, kendi kullanım bilgilerini Google’a iletir. Bunlar telefonunuzun modeli ve sistemi, uygulamanın sürümü, seçili dil, cihaz ya da kurulum kimlikleri ile hız ve hata kayıtlarıdır. Sesiniz ve yazınız bu bilgilerin içinde yer almaz.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, Hohla’yı size sunabilmemiz, yani aramızdaki sözleşmenin kurulması ve yerine getirilmesi için gereklidir (KVKK m. 5/2-c).</p>
+</div>
+</details>
+<details id="konum">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.83 1.57Q11.95 1.38 13.08 1.57Q16.64 2.09 18.47 5.04Q19.92 7.34 19.31 10.24Q18.47 14.55 13.78 21.12Q13.03 22.15 12.66 22.34Q12 22.66 11.34 22.34Q10.97 22.15 10.22 21.12Q6.19 15.45 4.97 11.37Q4.13 8.65 4.88 6.45Q5.48 4.52 7.08 3.21Q8.67 1.9 10.83 1.57ZM12.56 3.02Q11.95 2.98 11.34 3.02Q9.47 3.21 8.02 4.43Q6.56 5.65 6.14 7.38Q5.77 9.07 6.56 11.41Q7.59 14.46 10.41 18.73Q11.91 20.93 12 20.93Q12.05 20.93 12.87 19.76Q13.69 18.59 14.16 17.84Q17.39 12.77 17.91 9.73Q18.42 6.63 16.17 4.57Q14.63 3.21 12.56 3.02ZM11.48 6.02Q12.14 5.88 12.84 6.12Q14.39 6.54 14.91 8.13Q15.14 8.98 14.91 9.82Q14.39 11.37 12.84 11.88Q12 12.12 11.16 11.88Q9.61 11.37 9.09 9.82Q8.86 8.98 9.09 8.13Q9.66 6.35 11.48 6.02ZM12.66 7.62Q12.66 7.62 12.66 7.62Q12.42 7.52 12.05 7.5Q11.67 7.48 11.53 7.57Q10.92 7.76 10.64 8.37Q10.55 8.55 10.55 8.98Q10.55 9.4 10.64 9.63Q11.16 10.62 12.23 10.48Q12.98 10.34 13.36 9.63Q13.45 9.4 13.45 8.98Q13.45 8.55 13.36 8.37Q13.13 7.85 12.66 7.62Z"/></svg></i><span><b>Konumunuz</b><small>Yalnızca siz açarsanız işlenir.</small></span></summary>
+<div>
+<p><b>İşlenen veriler</b><br>Son konumunuz, hızınız, pil durumunuz, kayıtlı yerlere varış saatleriniz ve “Geliyorum” ile başlattığınız yolculuk işlenir.</p>
+<p><b>Amaç</b><br>Bu veriler, partnerinizle aranızdaki mesafeyi, yolu ve hava durumunu göstermek için kullanılır.</p>
+<p><b>Uygulama kapalıyken</b><br>Android’de ayrıca izin verirseniz, varış bildirimi ve yolculuk takibi için konumunuza uygulama kapalıyken de erişilir.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, açık rızanıza dayanılarak işlenir (KVKK m. 5/1).</p>
+</div>
+</details>
+<details id="ay-takvimi">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.69 1.66Q8.25 1.38 8.58 1.57Q8.81 1.71 8.95 1.95Q9.05 2.23 8.81 2.79Q8.39 4.05 8.3 5.65Q8.16 8.27 9.23 10.48Q10.64 13.34 13.45 14.74Q14.53 15.26 15.56 15.49Q18.52 16.15 21.14 15.16Q21.75 14.93 21.98 15.02Q22.22 15.12 22.38 15.35Q22.55 15.59 22.5 15.82Q22.41 16.2 21.89 17.09Q20.06 20.23 16.69 21.63Q14.63 22.48 12.38 22.48Q10.36 22.48 8.53 21.77Q6.38 20.98 4.69 19.29Q3.33 17.93 2.58 16.29Q1.5 14.04 1.5 11.6Q1.5 9.35 2.34 7.29Q3.09 5.46 4.52 3.96Q5.95 2.46 7.69 1.66ZM6.89 4.24Q6.89 4.24 6.89 4.24Q6.98 3.87 6.96 3.84Q6.94 3.82 6.61 4.05Q4.36 5.79 3.47 8.6Q2.77 10.71 3.09 12.91Q3.56 16.15 5.93 18.4Q8.3 20.65 11.53 20.93Q13.08 21.07 14.63 20.7Q17.3 20.09 19.27 18.12Q20.25 17.13 20.16 17.04Q20.11 16.99 19.73 17.09Q18.09 17.32 16.55 17.18Q13.83 16.9 11.53 15.35Q9.23 13.8 7.97 11.37Q6.98 9.49 6.8 7.43Q6.66 5.88 6.89 4.24Z"/></svg></i><span><b>Ay takviminiz</b><small>Yalnızca siz açarsanız işlenir.</small></span></summary>
+<div>
+<p><b>Amaç</b><br>Takvim, günlerinizi takip edebilmeniz ve isterseniz partnerinizle paylaşabilmeniz için kullanılır.</p>
+<p><b>Şifrelenen veriler</b><br>Günleriniz ve notlarınız telefonunuzda şifrelenir; şifre anahtarı yalnızca sizdedir. Partnerinizle paylaşmayı seçtiğiniz ipucu da şifreli olarak iletilir.</p>
+<p><b>Sunucuda görülebilen veriler</b><br>Takviminizin bulunduğu, en son hangi gün kayıt girdiğiniz ve paylaşımınızın açık olup olmadığı görülebilir.</p>
+<p><b>Şifrelenmeyen veriler</b><br>“Sarıl bana” gibi çağrılarınız şifrelenmez.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler sağlık verisi sayılabileceğinden, açık rızanıza dayanılarak işlenir (KVKK m. 6/3-a).</p>
+</div>
+</details>
+<details id="hikaye">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.97 2.27Q2.2 2.23 2.86 2.23Q7.97 2.37 10.36 3.96Q10.73 4.2 11.23 4.66Q11.72 5.13 11.86 5.37Q12 5.55 12 5.55Q12 5.55 12.14 5.37Q12.28 5.13 12.77 4.66Q13.27 4.2 13.64 3.96Q15.56 2.7 19.27 2.32Q21.33 2.13 21.98 2.27Q22.59 2.37 22.97 2.88Q23.2 3.16 23.23 3.91Q23.25 4.66 23.25 10.48Q23.25 16.15 23.23 16.95Q23.2 17.74 23.02 18.02Q22.78 18.35 22.43 18.54Q22.08 18.73 21.23 18.73Q17.77 18.73 15.52 19.48Q14.02 19.95 12.94 21.12Q12.42 21.59 12.26 21.68Q12.09 21.77 11.77 21.68Q11.63 21.63 11.06 21.12Q10.27 20.27 9.33 19.8Q7.22 18.82 3.14 18.77Q1.83 18.73 1.5 18.54Q1.13 18.3 0.94 17.93Q0.8 17.65 0.77 16.8Q0.75 15.96 0.75 10.43Q0.75 4.66 0.77 3.91Q0.8 3.16 1.03 2.88Q1.41 2.37 1.97 2.27ZM3.8 3.77Q3.14 3.73 2.67 3.73L2.25 3.73L2.25 10.48L2.25 17.23L2.53 17.23Q2.86 17.27 3.35 17.27Q3.84 17.27 4.69 17.32Q8.81 17.6 10.88 18.96L11.25 19.2L11.25 13.38Q11.25 8.51 11.23 7.9Q11.2 7.29 10.97 6.82Q10.64 6.16 10.08 5.65Q8.3 4.05 3.8 3.77ZM21.75 10.48L21.75 10.48L21.75 3.73L21.19 3.73Q19.59 3.77 18 4.01Q14.11 4.62 13.03 6.82Q12.8 7.29 12.77 7.9Q12.75 8.51 12.75 13.38Q12.75 13.38 12.75 19.2L13.13 18.96Q14.58 18.02 16.78 17.6Q18.75 17.27 20.63 17.27Q21.14 17.27 21.47 17.23Q21.47 17.23 21.75 17.23Z"/></svg></i><span><b>Ay ve yıl hikâyeniz</b><small>Telefonunuzda hazırlanır.</small></span></summary>
+<div>
+<p><b>Kullanılan veriler</b><br>Hikâye, uygulamadaki ortak kayıtlarınızdan oluşturulur. Bunlar cama yazdıklarınız, öpücük ve çiçekleriniz, oyun sonuçlarınız, soru ve görev kayıtlarınız, planlarınız, anılarınız, önemli günleriniz ve ay notlarınızdır. Bunlara yazılarınızın gün ve saatleri, açılmış mektubunuzun günü ve avatarlarınız da dâhildir. Ay takviminiz hikâyede kullanılmaz.</p>
+<p><b>Hazırlanması</b><br>Hikâye telefonunuzda hesaplanır. Bunun için verileriniz başka bir hizmete gönderilmez.</p>
+<p><b>Paylaşım</b><br>Hikâye kartı kendiliğinden paylaşılmaz. Kart, yalnızca “Paylaş” düğmesine bastığınızda seçtiğiniz uygulamaya iletilir veya cihazınıza indirilir.</p>
+<p><b>Karttaki bilgiler</b><br>Kartta her ikinizin adı ve o döneme ait bilgiler yer alabilir. Kartı paylaştığınız kişiler bu bilgileri görür; bu nedenle paylaşmadan önce partnerinizin de onayını almanızı öneririz.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, Hohla’yı size sunabilmemiz, yani aramızdaki sözleşmenin kurulması ve yerine getirilmesi için gereklidir (KVKK m. 5/2-c).</p>
+</div>
+</details>
+<details id="bildirim">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.34 1.57Q11.58 1.52 11.98 1.52Q12.38 1.52 12.66 1.57Q13.59 1.76 14.25 2.7Q14.48 3.02 14.77 3.68Q14.81 3.77 15.33 4.01Q17.16 4.95 18 6.63Q18.7 8.04 18.75 10.52Q18.8 12.16 18.98 13.01Q19.22 14.32 20.25 15.54Q20.81 16.2 20.91 16.57Q21.14 17.18 20.81 17.79Q20.48 18.4 19.83 18.63Q19.64 18.73 17.67 18.73L15.75 18.73L15.75 19.01Q15.56 20.65 14.34 21.63Q12.8 22.85 10.92 22.34Q9.84 22.01 9.12 21.12Q8.39 20.23 8.25 19.01L8.25 18.73L6.42 18.73Q4.64 18.73 4.45 18.68Q3.66 18.54 3.26 17.91Q2.86 17.27 3.09 16.52Q3.19 16.2 3.84 15.4Q4.73 14.32 4.97 13.29Q5.25 12.12 5.25 10.66Q5.25 9.4 5.34 8.65Q5.58 7.52 6 6.63Q6.84 4.9 8.77 3.96Q9.19 3.77 9.23 3.68Q9.52 3.02 9.75 2.7Q10.41 1.8 11.34 1.57ZM12.52 3.12Q12.09 2.93 11.72 3.02Q11.39 3.12 11.11 3.4Q10.92 3.63 10.55 4.43Q10.36 4.9 9.56 5.27Q7.97 6.02 7.36 7.29Q6.98 7.95 6.84 8.98Q6.8 9.26 6.75 10.43Q6.7 12.77 6.33 13.95Q5.95 15.16 5.02 16.34Q4.45 17.04 4.55 17.18Q4.64 17.23 12 17.23Q19.36 17.23 19.45 17.18Q19.55 17.04 18.98 16.34Q18.05 15.16 17.67 13.95Q17.3 12.77 17.25 10.38Q17.2 8.74 16.92 7.95Q16.31 6.16 14.44 5.27Q13.64 4.9 13.45 4.43Q13.08 3.63 12.89 3.42Q12.7 3.21 12.52 3.12ZM14.2 19.01Q14.2 19.01 14.2 19.01L14.25 18.73L12 18.73L9.75 18.73L9.75 19.01Q9.84 19.66 10.31 20.2Q10.78 20.74 11.44 20.88Q12.94 21.3 13.83 20.04Q14.16 19.57 14.2 19.01Z"/></svg></i><span><b>Bildirimler</b><small>Yalnızca izin verirseniz gönderilir.</small></span></summary>
+<div>
+<p>Bildirimlerin doğru telefona ulaşması için cihazınızın bildirim adresi saklanır.</p>
+<p>Bildirimde adınız ve bazı durumlarda içeriğin kısa bir bölümü yer alır. Bu bölüm bir plan, bir soru, ruh hâliniz ya da çiçeğe eklediğiniz not olabilir. Ses bıraktığınızda gönderilen bildirimde adınız ve kaydın hangi an için olduğu yazar; ne söylediğiniz yazmaz.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, Hohla’yı size sunabilmemiz, yani aramızdaki sözleşmenin kurulması ve yerine getirilmesi için gereklidir (KVKK m. 5/2-c).</p>
+</div>
+</details>
+<details id="saglik">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.06 2.27Q8.25 2.18 8.48 2.27Q8.81 2.37 8.91 2.7Q9 2.84 10.2 10.1Q11.39 17.37 11.44 17.44Q11.48 17.51 12.45 14.09Q13.41 10.66 13.5 10.38Q13.64 9.96 13.97 9.82Q14.16 9.68 14.44 9.77Q14.72 9.87 14.86 10.05Q14.95 10.2 15.61 12.21L16.27 14.23L17.2 14.23L18.09 14.23L18.23 13.99Q18.61 13.2 19.45 12.87Q20.11 12.63 20.77 12.77Q21.7 13.01 22.2 13.88Q22.69 14.74 22.41 15.68Q22.22 16.2 21.75 16.62Q21 17.32 20.02 17.2Q19.03 17.09 18.42 16.29Q18.23 16.01 18.19 15.87L18.14 15.73L16.92 15.73Q15.7 15.73 15.56 15.68Q15.23 15.59 15.09 15.3Q15 15.16 14.67 14.09Q14.58 13.8 14.48 13.57Q14.39 13.34 14.34 13.2Q14.3 13.05 14.3 13.05Q14.3 13.05 13.13 17.13Q11.95 21.21 11.91 21.35Q11.67 21.82 11.11 21.73Q10.78 21.63 10.59 21.35Q10.5 21.16 9.3 13.97Q8.11 6.77 8.11 6.73Q8.11 6.73 7.97 7.29Q7.83 7.85 7.57 8.81Q7.31 9.77 7.03 10.95Q5.95 15.21 5.91 15.35Q5.77 15.59 5.44 15.68Q5.3 15.73 3.66 15.73Q2.02 15.73 1.88 15.63Q1.5 15.4 1.5 14.98Q1.5 14.55 1.83 14.37L2.02 14.23L3.33 14.23L4.69 14.23L6.09 8.41Q7.55 2.65 7.64 2.51Q7.78 2.37 8.06 2.27ZM20.58 14.32Q20.58 14.32 20.58 14.32Q19.97 13.99 19.64 14.6Q19.41 14.93 19.57 15.3Q19.73 15.68 20.16 15.73Q20.58 15.77 20.84 15.42Q21.09 15.07 20.95 14.7Q20.81 14.41 20.58 14.32Z"/></svg></i><span><b>Kullanım ve hata bilgileri</b><small>Hataları bulup gidermek için işlenir.</small></span></summary>
+<div>
+<p><b>Kullanım bilgileri</b><br>Son görülme zamanınız, cihaz sayınız ile renk teması ve menü düzeni gibi tercihleriniz işlenir.</p>
+<p><b>Kendiliğinden gönderilen bilgiler</b><br>Sunucu uzun süre yanıt vermezse hatanın teknik ayrıntısı, ekranın adı, telefonunuzun modeli ve son işlemler gönderilir.</p>
+<p><b>Sizin gönderdiğiniz bilgiler</b><br>Ekran görüntüsü ve notunuz, yalnızca “Bildir” düğmesine basarsanız gönderilir.</p>
+<p class="d"><em>Hukuki sebep:</em> Bu veriler, uygulamayı çalışır ve güvenli tutmaya yönelik meşru menfaatimiz için işlenir (KVKK m. 5/2-f).</p>
+</div>
+</details>
+<details id="yontem">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.73 0.02Q7.97 -0.02 11.98 -0.02Q15.98 -0.02 16.22 0.02Q17.06 0.16 17.7 0.7Q18.33 1.24 18.61 2.04L18.75 2.41L18.75 11.98L18.75 21.54L18.61 21.91Q18.47 22.29 18.33 22.52Q17.77 23.41 16.88 23.79Q16.45 23.93 15.87 23.95Q15.28 23.98 12 23.98Q8.72 23.98 8.13 23.95Q7.55 23.93 7.13 23.79Q6.23 23.41 5.67 22.52Q5.39 22.01 5.3 21.45Q5.25 21.16 5.25 11.98Q5.25 2.79 5.3 2.51Q5.44 1.57 6.14 0.87Q6.84 0.16 7.73 0.02ZM9.09 1.57Q9.09 1.57 9.09 1.57Q9.09 1.48 8.53 1.52Q7.78 1.52 7.45 1.71Q7.08 1.95 6.89 2.37Q6.89 2.37 6.8 2.6L6.8 11.98L6.8 21.35L6.89 21.59Q7.22 22.34 8.06 22.48Q8.3 22.48 12 22.48Q15.7 22.48 15.94 22.48Q16.73 22.34 17.11 21.63Q17.11 21.63 17.2 21.35L17.2 11.98L17.2 2.6L17.11 2.32Q16.88 1.85 16.36 1.62Q16.17 1.52 15.54 1.5Q14.91 1.48 14.91 1.57Q14.91 1.95 14.3 2.37Q13.92 2.6 12 2.6Q10.17 2.6 9.84 2.46Q9.61 2.32 9.35 2.02Q9.09 1.71 9.09 1.57Z"/></svg></i><span><b>Verilerin toplanma yöntemi</b><small>Uygulamayı kullandığınızda toplanır.</small></span></summary>
+<div>
+<p>Yazdıklarınız, seçimleriniz ve izin verdiğiniz telefon özelliklerinden gelen veriler, elektronik ortamda ve otomatik yollarla doğrudan sizden toplanır.</p>
+<p>Google ile giriş yaparsanız adınız ve e-posta adresiniz Google’dan alınır. Partneriniz de sizinle ilgili bilgi ekleyebilir; örneğin doğum gününüzü yazabilir.</p>
+<p>Mikrofon, kamera, fotoğraf, konum ve bildirim için telefonunuz sizden ayrıca izin ister. İzin vermezseniz yalnızca ilgili özellik çalışmaz. Kamera, “Aynı anda” fotoğrafı için kullanılır; ikiniz de “Kalsın” demeden çekilen kare kaydedilmez.</p>
+</div>
+</details>
+</section>
 
-<h2>Hangi hizmetler kullanılıyor</h2>
-<p>Hesaplar ve kayıtlar Supabase’de, fotoğraf ve sesler Supabase ile Cloudflare’de durur. Bildirimler Expo, Google ve tarayıcının bildirim hizmetiyle, hata ve kayıt e-postaları Resend ile gider. Harita ve hava durumu için yer bilgisi OpenStreetMap tabanlı hizmetlere ve Open-Meteo’ya adın olmadan sorulur.</p>
+<section style="--r:#7FD3E0">
+<h2 id="kime">Erişim ve aktarım</h2>
+<details id="kim-gorur">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.78 4.57Q12.33 4.38 14.02 4.66Q16.5 5.13 18.82 6.77Q21.14 8.41 22.78 10.85Q23.2 11.46 23.2 11.98Q23.2 12.35 23.06 12.68Q22.73 13.29 21.84 14.37Q20.95 15.45 20.16 16.15Q16.92 19.01 13.13 19.43Q12.7 19.48 11.98 19.48Q11.25 19.48 10.83 19.43Q6.84 18.96 3.61 15.96Q2.25 14.7 1.22 13.1Q0.75 12.45 0.75 11.93Q0.8 11.41 1.41 10.62Q2.25 9.45 3.23 8.51Q4.97 6.77 6.84 5.79Q8.77 4.8 10.78 4.57ZM12.7 6.02Q10.31 5.84 8.02 6.87Q6.05 7.8 4.27 9.59Q3.38 10.48 2.58 11.51L2.25 11.98L2.44 12.3Q4.59 15.45 7.59 16.9Q8.44 17.32 9.19 17.55Q11.53 18.26 13.92 17.79Q17.72 16.99 20.63 13.52Q21.7 12.21 21.7 11.98Q21.7 11.88 21.14 11.13Q19.45 8.88 17.25 7.55Q15.05 6.21 12.7 6.02ZM11.3 7.52Q11.44 7.52 12.12 7.52Q12.8 7.52 13.17 7.62Q14.48 7.99 15.42 9.02Q16.22 9.96 16.45 11.27Q16.59 12.02 16.41 12.77Q16.17 14.18 15.19 15.16Q14.2 16.15 12.8 16.38Q12.05 16.57 11.3 16.43Q9.61 16.15 8.55 14.88Q7.5 13.62 7.5 11.98Q7.5 10.9 7.97 10.01Q9 7.95 11.3 7.52ZM12.84 9.12Q12.84 9.12 12.84 9.12Q12.14 8.88 11.48 9.02Q10.64 9.16 10.01 9.73Q9.38 10.29 9.14 11.13Q9.05 11.41 9.05 11.98Q9.05 12.54 9.14 12.82Q9.61 14.37 11.16 14.88Q12 15.12 12.84 14.88Q14.39 14.37 14.86 12.82Q14.95 12.54 14.95 11.98Q14.95 11.41 14.86 11.13Q14.39 9.54 12.84 9.12Z"/></svg></i><span><b>Verilerinizi kimler görebilir?</b><small>Partneriniz, misafiriniz ve yönetici görebilir.</small></span></summary>
+<div>
+<p><b>Partneriniz</b><br>Kendisiyle paylaştığınız içerikleri görür.</p>
+<p><b>Misafiriniz</b><br>Adınızı ve birlikte oynadığınız oyunu görür.</p>
+<p><b>Uygulamanın yöneticisi</b><br>Yönetim panelinde adları, e-posta adreslerini, kimin kiminle eşleştiğini, birlikte olduğunuz tarihi, kayıt, giriş ve son görülme zamanlarını, hangi bölümlerin kullanıldığını ve hata raporlarını görür. Yazılar, fotoğraflar, mektuplar ve sesler panelde gösterilmez.</p>
+<p>İçerikleriniz sunucuda korunur; ancak ay takviminizin günleri ve notları dışındaki içerikler uçtan uca şifreli değildir. Sunucuya tam yetkiyle erişen yönetici, bu içeriklere teknik olarak ulaşabilir.</p>
+</div>
+</details>
+<details id="aktarim">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.63 5.09L21.09 1.48L21.42 1.52Q21.75 1.52 21.94 1.62Q22.5 1.95 22.5 2.6Q22.5 2.84 18.91 12.3Q15.33 21.77 15.28 21.91Q15.09 22.2 14.72 22.38Q14.34 22.52 13.97 22.41Q13.59 22.29 13.36 22.01Q13.27 21.87 11.67 17.88L10.03 13.95L6.14 12.35Q2.2 10.76 2.02 10.62Q1.69 10.43 1.55 9.96Q1.36 9.21 1.97 8.79Q2.11 8.7 11.63 5.09ZM14.72 8.18Q15.89 7.05 16.85 6.07Q17.81 5.09 18.38 4.52Q18.94 3.96 18.94 3.96Q18.89 3.96 11.3 6.82Q3.7 9.68 3.7 9.73Q3.7 9.73 4.15 9.91Q4.59 10.1 5.37 10.41Q6.14 10.71 7.08 11.09L10.45 12.45ZM17.2 12.63Q17.2 12.63 17.2 12.63Q20.06 5.04 20.04 5.04Q20.02 5.04 15.75 9.26Q15.75 9.26 11.53 13.52L12.89 16.9Q13.27 17.84 13.59 18.61Q13.92 19.38 14.11 19.83Q14.3 20.27 14.3 20.23Q14.3 20.18 17.2 12.63Z"/></svg></i><span><b>Verilerin aktarıldığı hizmetler</b><small>Çoğu yurt dışında bulunmaktadır.</small></span></summary>
+<div>
+<p>Hohla’nın çalışabilmesi için aşağıdaki hizmetlerden yararlanılır. Supabase ve Cloudflare dahil olmak üzere bunların çoğu Türkiye dışında faaliyet gösterir. Bu nedenle uygulamayı kullandığınızda verileriniz yurt dışına aktarılır ve orada saklanır.</p>
+<p><b>Supabase</b><br>Hesabınız, kayıtlarınız ve fotoğraflarınız burada saklanır.</p>
+<p><b>Cloudflare</b><br>Ses kayıtlarınız ve fotoğraflarınızın kopyaları burada saklanır.</p>
+<p><b>Expo, Google ve tarayıcınızın bildirim hizmeti</b><br>Bildirimleri telefonunuza ulaştırır. Expo, uygulama güncellemelerini de dağıtır.</p>
+<p><b>Google</b><br>Google ile girişi ve konuşmanın yazıya çevrilmesini sağlar.</p>
+<p><b>Resend</b><br>Hata raporlarını ve yeni kayıt bildirimlerini yöneticinin e-posta adresine iletir.</p>
+<p><b>Harita, yol ve hava durumu hizmetleri</b><br>Aradığınız yer ve gerekli koordinatlar, OpenStreetMap tabanlı hizmetlere (Photon, Overpass, OSRM), CARTO’ya ve Open-Meteo’ya gönderilir. Adınız ve hesap bilgileriniz gönderilmez. “Yol tarifi” düğmesine basarsanız hedef, seçtiğiniz harita uygulamasında açılır.</p>
+<p><b>GitHub, jsDelivr ve unpkg</b><br>Web sayfasının ve haritanın kodunu telefonunuza indirir.</p>
+<p><b>Türk Dil Kurumu</b><br>Harf zinciri oyununda anlamına bakılan kelime gönderilir.</p>
+<p>Telefonunuzun doğrudan bağlandığı hizmetler, her internet sitesinde olduğu gibi IP adresinizi görür. Verileriniz bu hizmetler dışında kimseyle paylaşılmaz.</p>
+</div>
+</details>
+</section>
 
-<h2>Silmek istersen</h2>
-<p>Ayarlar’daki Hesap bölümünden hesabını silebilirsin. Google bağlantısını da aynı yerden kaldırabilirsin. Yedeklerde kalan kopyalar yalnız geri yükleme içindir.</p>
+<section style="--r:#8FD6A8">
+<h2 id="soz-sende">Saklama süreleri ve haklarınız</h2>
+<details id="sure">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.19 1.57Q6.42 1.52 11.95 1.5Q17.48 1.48 17.72 1.52Q18.56 1.71 19.13 2.46Q19.5 3.02 19.5 3.68Q19.5 4.57 19.15 5.77Q18.8 6.96 18.28 7.8Q17.77 8.7 15.84 10.57Q15.28 11.09 15.14 11.37Q15 11.65 15 11.98Q15 12.3 15.14 12.59Q15.28 12.87 16.41 13.99Q17.53 15.12 17.72 15.35Q19.13 17.23 19.45 19.8Q19.55 20.51 19.36 21.02Q18.94 22.1 17.72 22.43Q17.48 22.48 12 22.48Q6.52 22.48 6.28 22.43Q5.58 22.24 5.09 21.73Q4.59 21.21 4.5 20.55Q4.45 19.99 4.71 18.84Q4.97 17.7 5.34 16.9Q6.05 15.45 7.78 13.85Q8.53 13.15 8.74 12.8Q8.95 12.45 9 11.98Q9 11.65 8.86 11.37Q8.72 11.09 8.06 10.48Q6.19 8.65 5.63 7.66Q4.88 6.3 4.59 4.43Q4.45 3.54 4.59 3.07Q4.78 2.51 5.23 2.09Q5.67 1.66 6.19 1.57ZM17.63 3.12L17.44 2.98L12.05 2.98Q6.66 2.98 6.56 3.02Q6.09 3.12 6 3.59Q5.95 3.87 6.14 4.73Q6.33 5.6 6.56 6.12Q6.89 6.96 7.36 7.57Q7.83 8.18 9.09 9.35Q9.94 10.15 10.17 10.66Q10.73 11.74 10.36 12.91Q10.08 13.76 8.72 15.02Q7.97 15.68 7.69 16.01Q6.38 17.55 6.05 19.95Q6 20.27 6.05 20.46Q6.19 20.84 6.56 20.93Q6.7 20.98 12 20.98Q17.3 20.98 17.44 20.93Q17.81 20.84 17.95 20.46Q18 20.27 17.95 19.95Q17.67 17.79 16.59 16.38Q16.27 15.96 15.28 14.98Q14.06 13.8 13.83 13.29Q13.17 12.02 13.73 10.8Q14.06 10.15 15.61 8.65Q16.92 7.43 17.44 6.16Q17.67 5.6 17.86 4.73Q18.05 3.87 18 3.59Q17.91 3.3 17.63 3.12ZM8.39 6.77Q8.39 6.77 8.39 6.77Q8.48 6.73 12 6.73Q15.52 6.73 15.61 6.82Q15.8 6.96 15.7 7.2Q15.52 7.71 14.06 8.93Q13.03 9.73 12.84 10.1Q12.84 10.1 12.75 10.34L12.75 12.96L12.8 15.59L12.89 15.82Q13.22 16.43 14.58 17.32Q15.98 18.26 16.43 18.77Q16.88 19.29 16.73 19.76Q16.69 19.99 16.55 20.09Q16.55 20.09 16.41 20.18L12.14 20.23Q7.88 20.23 7.73 20.18Q7.45 20.13 7.31 19.85Q7.13 19.52 7.31 19.1Q7.5 18.73 9.42 17.41Q10.83 16.48 11.11 15.82Q11.11 15.82 11.2 15.59L11.25 12.96L11.25 10.34L11.16 10.1Q10.97 9.77 10.13 9.02Q8.48 7.66 8.3 7.15Q8.2 6.91 8.39 6.77Z"/></svg></i><span><b>Saklama süreleri</b><small>İçerikleriniz, siz silene kadar saklanır.</small></span></summary>
+<div>
+<p><b>Hesabınız ve içerikleriniz</b><br>Siz silene kadar saklanır.</p>
+<p><b>Konumunuz</b><br>Yalnızca son konumunuz saklanır ve paylaşımı kapattığınız anda silinir. Kayıtlı yerlere varış ve ayrılış bilgilerinizin son 2 günü saklanır.</p>
+<p><b>Ay takvimi çağrılarınız</b><br>Çağrılarınız bir gün görünür. Eski çağrı, yeni bir çağrı geldiğinde silinir.</p>
+<p><b>Giriş kayıtlarınız</b><br>180 gün saklanır.</p>
+<p><b>Hata raporlarınız</b><br>Kendiliğinden silinmez. Hesabınızı sildiğinizde raporların sizinle bağlantısı kaldırılır. Raporların da silinmesini isterseniz bize yazabilirsiniz.</p>
+<p><b>Yedekler</b><br>Sildiğiniz bir verinin kopyası yedeklerde bir süre daha kalabilir. Yedekler yalnızca geri yükleme amacıyla kullanılır.</p>
+</div>
+</details>
+<details id="silme">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.56 1.57Q9.75 1.52 12.05 1.52L14.39 1.52L14.67 1.66Q15.38 1.99 15.66 2.74Q15.75 2.98 15.75 3.73L15.75 4.48L18.09 4.48Q20.44 4.48 20.58 4.57Q20.81 4.71 20.95 4.95Q21.14 5.37 20.77 5.74Q20.58 5.98 19.92 5.98L19.45 5.98L18.98 13.24Q18.56 20.46 18.47 20.79Q18.19 21.96 17.02 22.38L16.69 22.48L12 22.48L7.31 22.48L6.98 22.38Q5.58 21.87 5.44 20.27Q5.39 19.85 4.97 12.91L4.55 5.98L4.08 5.98Q3.61 5.98 3.52 5.93Q3.19 5.84 3.05 5.51Q2.95 5.23 3.09 4.92Q3.23 4.62 3.52 4.52Q3.56 4.48 5.91 4.48L8.25 4.48L8.25 3.73Q8.25 2.98 8.34 2.74Q8.67 1.85 9.56 1.57ZM14.16 3.12L14.06 2.98L12.05 2.98Q10.08 2.98 9.98 3.02Q9.75 3.12 9.75 3.87L9.75 4.48L12 4.48L14.25 4.48L14.25 3.87Q14.25 3.21 14.16 3.12ZM17.95 6.16L17.95 5.98L12 5.98L6.05 5.98L6.05 6.21Q6.09 6.45 6.52 13.38Q6.84 18.87 6.91 19.73Q6.98 20.6 7.17 20.74Q7.22 20.84 7.38 20.91Q7.55 20.98 12 20.98Q16.45 20.98 16.64 20.88Q16.97 20.74 17.06 20.23Q17.06 19.9 17.48 13.13Q17.91 6.35 17.95 6.16ZM8.3 7.57Q8.39 7.52 8.63 7.5Q8.86 7.48 8.95 7.57Q9.23 7.71 9.33 7.95Q9.38 8.04 9.56 13.34Q9.75 18.63 9.75 18.82Q9.66 19.48 9 19.48Q8.44 19.48 8.3 18.91Q8.25 18.77 8.06 13.43Q7.88 8.09 7.92 7.95Q8.06 7.71 8.3 7.57ZM11.63 7.62Q11.86 7.43 12.16 7.5Q12.47 7.57 12.66 7.85L12.75 7.99L12.75 13.48L12.75 18.96L12.66 19.1Q12.42 19.48 12 19.48Q11.58 19.48 11.34 19.1L11.25 18.96L11.25 13.48L11.25 7.99L11.34 7.85Q11.44 7.71 11.63 7.62ZM15 7.57Q15 7.57 15 7.57Q15.14 7.48 15.42 7.52Q15.89 7.52 16.03 7.95Q16.03 7.95 16.13 8.13L15.94 13.48Q15.75 18.77 15.7 18.91Q15.61 19.2 15.38 19.38Q15.05 19.57 14.67 19.41Q14.3 19.24 14.25 18.82Q14.25 18.63 14.44 13.34Q14.63 8.04 14.67 7.95Q14.77 7.71 15 7.57Z"/></svg></i><span><b>Hesap ve veri silme</b><small>Ayarlar bölümünden silebilirsiniz.</small></span></summary>
+<div>
+<p><b>Hesabınız</b><br>Ayarlar’daki Hesap bölümünde “Hesabımı sil” seçeneğini kullanarak hesabınızı silebilirsiniz.</p>
+<p><b>Ortak camınız</b><br>Bir partnerle eşleşmişseniz, hesabınızı sildiğinizde ortak camınız da silinir. Yazılar, fotoğraflar, sesler, planlar ve önemli günler partneriniz için de silinir ve geri getirilemez. “Eşleşmeyi bitir” seçeneği de ortak camı siler.</p>
+<p><b>Kopya alma</b><br>Silmeden önce Ayarlar’daki “Camımızı indir” seçeneğiyle yazılarınızı ve fotoğraflarınızı tek dosyada indirebilirsiniz.</p>
+<p><b>Google bağlantısı ve ay takvimi</b><br>Google bağlantınızı Hesap bölümünden, ay takviminizi ise kendi ekranından ayrıca kaldırabilirsiniz.</p>
+</div>
+</details>
+<details id="haklar">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.92 1.9Q11.77 1.52 11.98 1.5Q12.19 1.48 13.08 1.9Q15.38 2.88 17.02 3.4Q18.66 3.91 21.14 4.38Q21.94 4.52 22.08 4.62Q22.36 4.76 22.45 5.13Q22.5 5.32 22.5 6.45Q22.5 7.57 22.45 8.09Q22.13 12.07 20.3 15.26Q19.64 16.38 18.8 17.41Q17.77 18.73 16.5 19.8Q14.72 21.26 12.84 22.15Q12.23 22.48 12 22.48Q11.77 22.48 11.16 22.15Q9.28 21.26 7.5 19.8Q6.23 18.73 5.2 17.41Q4.36 16.38 3.7 15.26Q1.88 12.07 1.55 8.09Q1.5 7.57 1.5 6.45Q1.5 5.32 1.55 5.13Q1.64 4.76 1.92 4.62Q2.06 4.52 2.86 4.38Q7.08 3.59 10.92 1.9ZM12.66 3.35Q12 3.07 11.98 3.07Q11.95 3.07 11.34 3.35Q7.83 4.9 3.8 5.7Q3.05 5.88 3.02 5.93Q3 5.98 3.02 6.94Q3.05 7.9 3.09 8.41Q3.47 11.98 5.25 14.88Q6.33 16.66 8.04 18.23Q9.75 19.8 11.63 20.74L12 20.93L12.38 20.74Q13.64 20.09 14.95 19.1Q20.16 15.07 20.86 8.6Q20.95 7.9 20.98 6.94Q21 5.98 20.95 5.93Q20.95 5.88 20.2 5.7Q16.27 4.95 12.66 3.35ZM15.42 7.57Q15.42 7.57 15.42 7.57Q15.52 7.52 15.75 7.5Q15.98 7.48 16.08 7.57Q16.31 7.66 16.45 7.95Q16.59 8.23 16.41 8.55Q16.36 8.7 13.69 11.74Q11.63 14.13 11.23 14.55Q10.83 14.98 10.59 14.98Q10.36 14.98 10.13 14.81Q9.89 14.65 8.95 13.71Q7.73 12.54 7.64 12.4Q7.45 12.12 7.55 11.77Q7.64 11.41 7.97 11.27Q8.34 11.13 8.67 11.32Q8.77 11.41 9.66 12.3Q9.66 12.3 10.5 13.15L12.89 10.38Q15.28 7.62 15.42 7.57Z"/></svg></i><span><b>Haklarınız</b><small>Başvurarak kullanabilirsiniz.</small></span></summary>
+<div>
+<p>KVKK’nın 11. maddesi uyarınca bize başvurarak aşağıdaki haklarınızı kullanabilirsiniz.</p>
+<p><b>Bilgi alma</b><br>Verilerinizin işlenip işlenmediğini, işlenmişse ayrıntılarını, işlenme amacını ve bu amaca uygun kullanılıp kullanılmadığını öğrenebilirsiniz.</p>
+<p><b>Aktarımı öğrenme</b><br>Verilerinizin yurt içinde veya yurt dışında aktarıldığı kişi ve kurumları öğrenebilirsiniz.</p>
+<p><b>Düzeltme</b><br>Eksik veya yanlış işlenen verilerinizin düzeltilmesini isteyebilirsiniz.</p>
+<p><b>Silme</b><br>Kanunda öngörülen şartlar çerçevesinde verilerinizin silinmesini veya yok edilmesini isteyebilirsiniz.</p>
+<p><b>Üçüncü kişilere bildirme</b><br>Düzeltme, silme ve yok etme işlemlerinin, verilerinizin aktarıldığı kişi ve kurumlara bildirilmesini isteyebilirsiniz.</p>
+<p><b>İtiraz</b><br>Verilerinizin yalnızca otomatik sistemlerle incelenmesi sonucunda aleyhinize çıkan bir sonuca itiraz edebilirsiniz.</p>
+<p><b>Zararın giderilmesi</b><br>Verilerinizin kanuna aykırı işlenmesi nedeniyle zarara uğrarsanız zararınızın giderilmesini isteyebilirsiniz.</p>
+<p>Konum ve ay takvimi için verdiğiniz açık rızayı istediğiniz zaman geri alabilirsiniz. Bunun için konum paylaşımını kapatmanız veya ay takvimini silmeniz yeterlidir.</p>
+</div>
+</details>
+<details id="basvuru">
+<summary><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.52 3.82Q3.8 3.73 11.98 3.73Q20.16 3.73 20.44 3.77Q21.14 3.96 21.68 4.48Q22.22 4.99 22.41 5.7Q22.5 5.98 22.5 11.98Q22.5 17.98 22.41 18.26Q21.98 19.76 20.53 20.13Q20.25 20.23 12 20.23Q3.75 20.23 3.47 20.13Q2.95 19.99 2.48 19.62Q1.83 19.1 1.59 18.26Q1.5 17.98 1.5 11.98Q1.5 5.98 1.59 5.7Q1.73 5.18 2.06 4.76Q2.63 4.01 3.52 3.82ZM20.34 5.32L20.16 5.23L12.09 5.23Q4.08 5.23 3.89 5.27Q3.38 5.37 3.09 5.88L3 6.02L3 11.98L3 17.93L3.09 18.07Q3.33 18.45 3.66 18.63L3.84 18.73L12 18.73L20.16 18.73L20.34 18.63Q20.72 18.45 20.91 18.07L21 17.88L21 11.98L21 6.07L20.91 5.88Q20.72 5.51 20.34 5.32ZM4.92 6.82Q4.92 6.82 4.92 6.82Q5.25 6.63 5.58 6.82Q5.72 6.87 8.86 9.35Q8.86 9.35 12 11.79L15.14 9.35Q18.28 6.87 18.42 6.82Q18.7 6.68 19.01 6.77Q19.31 6.87 19.41 7.15Q19.5 7.29 19.5 7.48Q19.5 7.66 19.43 7.78Q19.36 7.9 19.27 8.04Q19.08 8.18 15.75 10.76Q12.42 13.34 12.33 13.38Q12 13.57 11.67 13.38Q11.58 13.34 8.25 10.76Q4.92 8.18 4.73 8.04Q4.5 7.8 4.5 7.48Q4.5 7.01 4.92 6.82Z"/></svg></i><span><b>Başvuru yolu</b><small>E-posta ile başvurabilirsiniz.</small></span></summary>
+<div>
+<p><b>Başvuru yöntemi</b><br>Hesabınızda kayıtlı e-posta adresinizden <a href="mailto:hohlaresmi@gmail.com">hohlaresmi@gmail.com</a> adresine yazabilirsiniz. Kayıtlı elektronik posta (KEP), güvenli elektronik imza veya mobil imza da kullanabilirsiniz. Başvurunuzu kâğıt üzerinde yapmak isterseniz önce bu adrese yazınız; başvurunuzu nasıl ulaştıracağınızı size bildiririz.</p>
+<p><b>Başvuruda bulunması gerekenler</b><br>Başvuru Tebliği uyarınca adınızı, soyadınızı, T.C. kimlik numaranızı, adresinizi ve talebinizi belirtmeniz gerekir. Yabancıysanız kimlik numarası yerine uyruğunuzu ve pasaport ya da kimlik numaranızı yazınız.</p>
+<p><b>Yanıt süresi</b><br>Başvurunuz en geç 30 gün içinde ücretsiz olarak yanıtlanır. İşlem ayrıca bir maliyet gerektirirse yalnızca Kişisel Verileri Koruma Kurulu’nun belirlediği ücret istenebilir.</p>
+<p><b>Kurul’a şikâyet</b><br>Başvurunuz reddedilirse, yanıtı yetersiz bulursanız veya süresinde yanıt alamazsanız Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsiniz. Şikâyet süresi, yanıtı öğrendiğiniz tarihten itibaren 30 gün, her hâlde başvuru tarihinden itibaren 60 gündür.</p>
+</div>
+</details>
+</section>
 
-<h2>Bize ulaş</h2>
-<p>Verinle ilgili her soru için: <a href="mailto:hohlaresmi@gmail.com">hohlaresmi@gmail.com</a></p>
+<p class="s">Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (KVKK) 10. maddesi uyarınca hazırlanmıştır. Son güncelleme: 1 Ocak 2027.</p>
+
+<section class="h">
+<h2 id="gorsel-haklari">Görsel hakları</h2>
+<p>Karşılama sayfasındaki yeşil Android robotu Google’ın eseridir ve izin verdiği lisansla kullanılmaktadır.</p>
+<p lang="en">The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</p>
+<p><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Lisansı oku</a></p>
+</section>
 </main>
+<script>
+(function () {
+  var d = [].slice.call(document.querySelectorAll('details')), b = document.getElementById('hepsi');
+  var acik = function () { return d.every(function (x) { return x.open; }); };
+  var yaz = function () { b.textContent = acik() ? 'Tümünü kapat' : 'Tümünü aç'; };
+  b.hidden = false;
+  b.onclick = function () { var y = !acik(); d.forEach(function (x) { x.open = y; }); yaz(); };
+  d.forEach(function (x) { x.addEventListener('toggle', yaz); });
+  var h = location.hash && document.getElementById(location.hash.slice(1));
+  if (h && h.tagName === 'DETAILS') h.open = true;
+})();
+</script>
 </body>
 </html>

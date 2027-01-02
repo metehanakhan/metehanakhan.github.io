@@ -1,0 +1,439 @@
+<!doctype html>
+<!-- Karşılama: hikâye kartındaki bağlantıya (src/lib/hikaye/paylas-ortak.ts paylasLink) ve davet bağlantılarına basanı karşılar.
+     /davet?k=KOD ve /misafir?k=KOD oturumu olmayanı buraya yollar (scripts/pages.mjs): /gel/?davet=KOD, /gel/?misafir=KOD.
+     Solda Android, sağda iPhone. film.js: tanıtım filminin ayarı.
+     Görüntü kapi.js'te, yönlendirme gel.js'te; yer.js ve dans-*.js üretilir (scripts/gel-uret.mjs).
+     data-oturum: web uygulamasının oturum anahtarının adı; yayında scripts/pages.mjs yazar. Boşsa Supabase'in genel biçimi aranır.
+     data-sunucu, data-anahtar: pakettekiyle aynı açık adres ve anahtar; davet edenin adı onlarla sorulur. Boşsa adsız söylenir. -->
+<html lang="tr" translate="no" class="notranslate" data-oturum="sb-zavugrucnujweujhoezr-auth-token" data-sunucu="https://zavugrucnujweujhoezr.supabase.co" data-anahtar="sb_publishable_EHhXNx4UZaU842eoxTx2WA_ZWBgdP3Q">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // Bu tarayıcıda Hohla'ya zaten girmiş olan bekletilmeden uygulamaya geçer. Yalnız anahtarın adı aranır, içi okunmaz.
+      // ?kal=1 bunu atlar; ?indir=1 (uygulama içi pencereden tarayıcıya geçiş) indirmeye gelmiştir, o da kalır.
+      try {
+        if (!/[?&](kal|indir)=1/.test(location.search)) {
+          const ad = document.documentElement.dataset.oturum;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (ad ? k === ad : /^sb-[a-z0-9]+-auth-token$/.test(k)) {
+              // Davetle geldiyse davetin kendisine
+              const d = /[?&](davet|misafir)=([A-Z0-9]{6})(&|$)/.exec(location.search);
+              location.replace(d ? `/${d[1]}?k=${d[2]}&ac=1` : '/');
+              break;
+            }
+          }
+        }
+      } catch {
+        // depolama kapalı: oturum da yoktur
+      }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Siz de hohlayın · Hohla</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hohla" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content="Siz de hohlayın" />
+    <meta property="og:description" content="Kendi hikâyenizi başlatın" />
+    <meta property="og:url" content="https://metehanakhan.github.io/gel/" />
+    <meta property="og:image" content="https://metehanakhan.github.io/simge/kapak-91a599cf54.jpg" />
+    <meta property="og:image:secure_url" content="https://metehanakhan.github.io/simge/kapak-91a599cf54.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hohla" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="Kendi hikâyenizi başlatın" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#150B2A" />
+    <!-- Ana ekrana buradan eklenirse de uygulamanın kendisi açılır: manifest'in start_url'i "/" -->
+    <meta name="apple-mobile-web-app-title" content="Hohla" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=e2" />
+    <link rel="icon" type="image/png" href="/simge/simge-e-96.png?v=e2" />
+    <link rel="manifest" href="/manifest.json?v=e4" />
+    <meta name="google" content="notranslate" />
+    <link rel="preload" href="../ses-sahne/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: Bricolage;
+        src: url(../ses-sahne/fonts/bricolage-latin.woff2) format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Bricolage;
+        src: url(../ses-sahne/fonts/bricolage-ext.woff2) format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+        unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF;
+      }
+      :root {
+        color-scheme: dark;
+        --krem: #fff1e2;
+        --ege: cubic-bezier(0.22, 0.8, 0.3, 1);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+        margin: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        height: 100%;
+        background: #150b2a;
+        overscroll-behavior: none;
+      }
+      body {
+        color: var(--krem);
+        font-family: Bricolage, system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      /* Gece zemini çentiğin altına kadar uzanır; kapi.js yazıyı ve kapıyı bu payların içine yerleştirir */
+      #kapi {
+        position: fixed;
+        inset: 0;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      .kapi .alt a:focus-visible,
+      .kapi .alt button:focus-visible,
+      .yol :focus-visible {
+        outline: 2px solid var(--krem);
+        outline-offset: 2px;
+        border-radius: 12px;
+      }
+      /* Başlığa odağı sayfa verir (ekran okuyucu okusun); çerçevesi görünmez */
+      .yol h2:focus-visible {
+        outline: 0;
+      }
+      .kapi .mesgul .soz {
+        animation: bekle 1.1s infinite ease-in-out;
+      }
+      @keyframes bekle {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      /* Android'de alttaki küçük ikinci söz */
+      .kapi .alt .kurulu {
+        font-size: max(0.85em, 0.8rem);
+        color: #c9baf0;
+        padding: 0 12px;
+      }
+      /* Davette asıl iş: uygulamayı indirmeden girmek. Kapının hemen altında gerçek düğme */
+      .kapi .alt .s0 {
+        margin: 0.69em 0 0.15em;
+      }
+      .kapi .alt .hap {
+        justify-content: center;
+        gap: 0.6em;
+        min-width: min(max(12.6em, 13.5rem), 100%);
+        min-height: clamp(48px, 2.9em, 72px);
+        padding: 0.3em clamp(12px, 1.4em, 7%);
+        border: 1.6px solid #9f80ee;
+        border-radius: 3em;
+        background: #2a1758;
+        box-shadow: 0 4px 0 rgba(10, 3, 26, 0.6);
+        color: var(--krem);
+        font-size: 1.06em;
+        font-weight: 600;
+        line-height: 1.15;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .kapi .alt .hap.oyun {
+        border: 2px solid #ffb48c;
+        background: linear-gradient(180deg, #58399f, #3a2379);
+        font-size: 1.12em;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .kapi .alt .hap svg {
+        flex: none;
+        width: 1.28em;
+        height: 1.28em;
+        fill: #ffc795;
+      }
+      .kapi .alt .hap:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 rgba(10, 3, 26, 0.6);
+      }
+      .kapi .alt a.hap:focus-visible {
+        border-radius: 3em;
+      }
+      .kapi .alt > div {
+        padding: 0 10px;
+      }
+      /* Davetin kodu kendi sırasında, okunaklı */
+      .kapi .alt .kod {
+        flex-wrap: wrap;
+        font-size: 0.97em;
+        color: #c9baf0;
+      }
+      .kapi .alt .kod b {
+        margin: 0 0.45em 0 0.35em;
+        color: #ffcba6;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      .kapi .alt .kod span {
+        color: #f0e6ff;
+        text-decoration: underline 1px;
+        text-underline-offset: 4px;
+      }
+
+      /* ---- film: sayfadan çıkmadan, bütün ekran */
+      .oyuncu {
+        position: fixed;
+        z-index: 3;
+        inset: 0;
+        background: #000;
+        color: var(--krem);
+        overflow: hidden;
+      }
+      .oyuncu video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .oyuncu button {
+        position: absolute;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+      }
+      .oyuncu .dur {
+        inset: 0;
+        background: none;
+      }
+      .oyuncu .dur svg {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 84px;
+        height: 84px;
+        margin: -42px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .oyuncu.durdu .dur svg {
+        opacity: 1;
+      }
+      .oyuncu.bekler .dur::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 52px;
+        height: 52px;
+        margin: -26px;
+        border-radius: 50%;
+        border: 4px solid rgba(255, 241, 226, 0.25);
+        border-top-color: #ffc795;
+        opacity: 0;
+        animation:
+          donme 0.9s linear infinite,
+          belirme 0.3s 0.35s forwards;
+      }
+      .oyuncu.bekler .dur svg {
+        opacity: 0;
+      }
+      @keyframes donme {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes belirme {
+        to {
+          opacity: 1;
+        }
+      }
+      .oyuncu .kapat {
+        top: calc(12px + env(safe-area-inset-top));
+        right: calc(12px + env(safe-area-inset-right));
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(18, 9, 36, 0.72);
+        display: grid;
+        place-items: center;
+      }
+      .oyuncu .kapat svg {
+        width: 18px;
+        height: 18px;
+      }
+      .oyuncu input {
+        position: absolute;
+        left: calc(18px + env(safe-area-inset-left));
+        right: calc(18px + env(safe-area-inset-right));
+        bottom: calc(2px + env(safe-area-inset-bottom));
+        width: auto;
+        height: 44px;
+        margin: 0;
+        background: none;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+      }
+      .oyuncu input::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #ffc795 var(--dolu, 0%), rgba(255, 241, 226, 0.35) var(--dolu, 0%));
+      }
+      .oyuncu input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        margin-top: -5px;
+        border-radius: 50%;
+        background: #ffe9cc;
+      }
+      .oyuncu input::-moz-range-track {
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 241, 226, 0.35);
+      }
+      .oyuncu input::-moz-range-progress {
+        height: 4px;
+        border-radius: 2px;
+        background: #ffc795;
+      }
+      .oyuncu :focus-visible {
+        outline: 2px solid var(--krem);
+        outline-offset: -3px;
+      }
+      noscript {
+        display: block;
+        padding: 15vh 24px;
+        text-align: center;
+        font-size: 1.12rem;
+        line-height: 1.6;
+      }
+      noscript a {
+        color: #ffcba6;
+      }
+
+      /* ---- alttan gelen kısa yol tarifi */
+      .yol {
+        position: fixed;
+        z-index: 2;
+        left: 50%;
+        bottom: 0;
+        width: min(100%, 32.5rem);
+        max-height: calc(100% - env(safe-area-inset-top));
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 24px max(24px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+        border-radius: 26px 26px 0 0;
+        background: linear-gradient(180deg, #3d2780, #281757);
+        box-shadow: 0 -14px 44px rgba(4, 0, 16, 0.55);
+        transform: translate(-50%, 110%);
+        visibility: hidden;
+        transition:
+          transform 0.55s var(--ege),
+          visibility 0s 0.55s;
+      }
+      .yol.acik {
+        transform: translate(-50%, 0);
+        visibility: visible;
+        transition: transform 0.55s var(--ege);
+      }
+      .yol h2 {
+        overflow-wrap: anywhere;
+        font-size: 1.31rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        outline: 0;
+      }
+      .yol p {
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+        font-size: 1.06rem;
+        line-height: 1.42;
+        color: #e0d5f3;
+      }
+      .yol p b {
+        color: var(--krem);
+        font-weight: 600;
+      }
+      .yol div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        margin-top: 16px;
+      }
+      .yol :is(button, a) {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        min-height: 48px;
+        padding: 4px 14px;
+        border: 0;
+        border-radius: 24px;
+        background: none;
+        color: #efe6ff;
+        font: 600 1.03rem/1.2 Bricolage, system-ui, sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .yol .ana {
+        padding: 4px 22px;
+        background: #ffd0a4;
+        color: #36172a;
+      }
+      .yol input {
+        width: 100%;
+        min-height: 46px;
+        padding: 0 14px;
+        border: 1.5px solid rgba(240, 230, 255, 0.35);
+        border-radius: 14px;
+        background: rgba(12, 4, 30, 0.4);
+        color: var(--krem);
+        font: 500 1rem Bricolage, system-ui, sans-serif;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      @media (min-width: 900px) and (min-height: 560px) {
+        .yol {
+          bottom: 28px;
+          border-radius: 26px;
+          padding-bottom: 20px;
+        }
+        .yol:not(.acik) {
+          transform: translate(-50%, calc(100% + 40px));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main id="kapi"></main>
+    <section class="yol" role="dialog" aria-modal="true" aria-labelledby="yolBas" aria-describedby="yolSoz">
+      <h2 id="yolBas" tabindex="-1"></h2>
+      <p id="yolSoz"></p>
+      <div></div>
+    </section>
+    <noscript>
+      <p>Siz de hohlayın.</p>
+      <p><a href="/">Hohla’yı tarayıcıda açın</a></p>
+      <p>Android uygulamasını indirmek için tarayıcınızda JavaScript açık olmalı.</p>
+    </noscript>
+    <script src="yer.js?v=1ca36ba56f"></script>
+    <script src="durus.js?v=3ea0d1499a"></script>
+    <script src="kapi.js?v=1df9f5bfaa"></script>
+    <script src="film.js?v=33aee60f9c"></script>
+    <script src="gel.js?v=5df250c95b"></script>
+  </body>
+</html>

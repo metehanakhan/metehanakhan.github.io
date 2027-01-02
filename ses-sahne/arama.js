@@ -42,10 +42,13 @@
     kar = (a, b, k) => a + (b - a) * k,
     sik = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const RITIM = [
+      // tuşlu telefon ezgisinin vurguları (assets/sesler/arama-zili.wav)
       [0, 0],
-      [0.21, 1],
-      [1.1, 2],
-      [1.31, 3],
+      [0.45, 1],
+      [0.9, 2],
+      [1.35, 3],
+      [1.8, 4],
+      [2.25, 5],
     ],
     TUR = 2.7,
     AD = ['ad', 'durum', 'sure', 'soz', 'not', 'bas', 'x', 'sol', 'sag'];

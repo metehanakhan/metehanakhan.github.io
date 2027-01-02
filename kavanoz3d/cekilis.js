@@ -26,12 +26,12 @@
 
   P.cek = async function (id, kutu, tuval) {
     const Y = this.yigin; if (tuval) this.yaziVer(tuval); let b = Y.b.find((x) => x.id === id); if (!b) return null; Y.uyan();
-    const s = girdap(Y); this.uyan(); this.titre?.('hafif');
+    const s = girdap(Y); this.bocekUrk?.(0, 0.8); this.uyan(); this.titre?.('hafif');
     await this.oynat(2.15, (k) => {
       s.guc = yum(k / 0.22); this.kayHedef = Math.sin(k * 30) * 0.045 * Math.sin(PI * k);
       // dolu kavanozda dipteki kâğıt sıkışıktır: hareketin en hızlı anında üstteki bir kâğıtla yer değiştirir
       if (k > 0.3 && b.dur) { const u = this.ustteki(); if (u && u !== b) for (const a of ['c', 'q', 'x', 'p', 'dur']) { const v = b[a]; b[a] = u[a]; u[a] = v; } }
-      if (k > 0.66) this.kapakHedef = 1; if (k > 0.72) b.isiHedef = 0.55;
+      if (k > 0.66) this.kapakHedef = 1; if (k > 0.72) { b.isiHedef = 0.55; this.bocekGit?.(id, b); }
     });
     this.kayHedef = 0; Y.cikar(b); const hal = F.HALLER[b.hal], m0 = [b.c[0] + this.kay, b.c[1], b.c[2]], q0 = b.q, a0 = Math.atan2(m0[2], m0[0]), r0 = Math.hypot(m0[0], m0[2]);
     const u = this.kagitKoy([...hal], { c: m0, q: q0, s: PAKET }, { ton: b.ton, hal: b.hal, isi: b.isi, icerde: true, yazi: !!tuval }); const q1 = F.qcarp(F.qeksen(0, 1, 0, 0.4), F.qeksen(1, 0, 0, 0.2));

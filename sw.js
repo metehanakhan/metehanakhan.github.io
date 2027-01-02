@@ -121,9 +121,16 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/sw.js') return;
   // Yeni sürüm sorgusu (yeni-surum.tsx): cevabı saklanmaz, doğrudan ağdan
   if (url.searchParams.has('surum')) return;
+  // Uygulamanın APK'sı (/gel/ indirtir) bu sitede durursa: indirme de bir "sayfa açma" isteğidir, kabuğun yerine saklanmasın
+  if (url.pathname.endsWith('.apk')) return;
+
+  // Tanıtım filmi akarak iner (15 MB): önbelleği doldurmasın
+  if (/\.(mp4|webm)$/.test(url.pathname)) return;
 
   // İçerideki çerçeveler (/avatar3d/index.html, /ses-sahne/index.html gibi) kendi sayfalarıdır: kabuğun yedeğine yazılmaz
-  if (istek.mode === 'navigate' && !/^\/[\w-]+\/index\.html$/.test(url.pathname)) {
+  // Tek başına duran sayfalar da öyle: Google dönüşü, gizlilik ya da karşılama sayfası (/gel/) kabuğun yerine saklanırsa ağ yavaşken uygulama yerine o açılırdı
+  const tekSayfa = /^\/((google-donus|gizlilik)\.html|gel\/?|hikaye\/)$/.test(url.pathname);
+  if (istek.mode === 'navigate' && !tekSayfa && !/^\/[\w-]+\/index\.html$/.test(url.pathname)) {
     // Her sayfa aynı uygulama kabuğu: ağ yoksa kökün son kopyası açılır
     event.respondWith(onceAg(istek, '/', 4000));
     return;

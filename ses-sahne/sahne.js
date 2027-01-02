@@ -125,8 +125,12 @@
   }
 
   // ---------------------------------------------------------------- kapı ve uçak
-  /** Zil kimden: 'gelen' çalar ve titretir, 'giden' kısık vurur, '' susar */
+  /** Zil kimden: 'gelen' çalar ve titretir, 'giden' kısık çalar, '' susar */
   let zil = '';
+  const zilKoy = (v) => {
+    if (zil && v !== zil) soyle({ tur: 'zil', cal: false });
+    zil = v;
+  };
   /** Kayıt sürerken uygulamadan gelen canlı değerler */
   let canli = null;
   let kisi = { ad: '', beden: 'notr' };
@@ -136,7 +140,12 @@
   let sonuc = null;
   const A = new Arama($('#cagri'), {
     sakin,
-    tin: (n) => zil && Cinla.tin(n, zil === 'gelen'),
+    tin(n) {
+      if (!zil) return;
+      if (zil === 'gelen') Cinla.titre(n);
+      // Kapı turun başında aralanır, telefon o karede çalar (kayıtta iki kısa çalış, kapının iki aralanışıyla aynı ara)
+      if (n === 0) soyle({ tur: 'zil', cal: true, kisik: zil === 'giden' });
+    },
     bas(yer, id) {
       if (!mesajda) navigator.vibrate?.(12);
       if (/^hop/.test(id)) {
@@ -161,7 +170,8 @@
   });
   const P = new Posta($('#cagri'), A, {
     sakin,
-    ses: (ne, i) => Cinla.kagit(ne, i),
+    // Sesi uygulama çalar (gerçek kayıt, Ayarlar'daki Sesler düğmesine uyar)
+    ses: (ne, i) => soyle({ tur: 'ucakSesi', ne, i }),
     olay: {
       taslak: (metin) => mesajda && soyle({ tur: 'mesajTaslak', metin }),
       yolla: (metin) =>
@@ -221,7 +231,7 @@
     },
     /** { hal, kisi, durum, not, sol, sag, bas, x, zil, yeniden } ya da { hal: 'kapat', bekle } */
     kapi(o) {
-      zil = o.zil ?? '';
+      zilKoy(o.zil ?? '');
       if (o.hal === 'kapat') return A.kapat(o.bekle ?? 0);
       if (o.ipucu !== undefined) A.ipucu = o.ipucu;
       kapiAc(o.hal, o, o);
@@ -234,7 +244,7 @@
       kime = { e: o.e };
       if (!A.hal || A.hal === 'kapaniyor') kapiAc('yaz', o, { sol: 'duzelt', sag: 'firlat', x: true });
       mesajda = true;
-      zil = '';
+      zilKoy('');
       P.taslak = o.ilk ?? '';
       P.yaz(kime);
     },
@@ -242,7 +252,7 @@
       kime = { e: o.e };
       kapiAc('firlat', { ...o, yeniden: true }, { sol: 'sonra', sag: 'ucakac' });
       mesajda = true;
-      zil = '';
+      zilKoy('');
       P.taslak = o.ilk ?? '';
       P.gelen(kime, o.metin);
     },

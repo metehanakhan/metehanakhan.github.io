@@ -205,6 +205,8 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
   const ISIK = (() => { const v = [-0.42, 0.62, 0.66], n = Math.hypot(...v); return v.map((x) => x / n); })();
   g.SAHNE_ISIK = ISIK; g.donusumMat = donustur;
   const PAKET_OLCEK = F.PAKET / 0.262;
+  /** Katlarken üç hareketin bittiği anlar (0-1); ses dosyasında bastırma 0,33. sn'de, kat oturmadan 0,06 sn önce duyulur */
+  const KAT_BITIS = [0.25, 0.575, 1], KAT_ONCE = 0.39;
 
   const KIVRIM = [0.36, -0.26, 0.48];
 
@@ -245,6 +247,7 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       this.ucan = null; this.isiklar = []; this.kivilcim = []; this.etiketSal = 0; this.etiketHiz = 0;
       this.isler = []; this.t = 0; this.sakinHareket = false; this.gorunur = 1;
       try { const e = +localStorage.getItem('kavanoz.r'); this.enR = e ? Math.min(3, e + 0.5) : undefined; } catch { /* depo yok */ }
+      for (const r of this.derlenen) r.denetle(); this.derlenen = []; // hata varsa açılışta söylenir
       this.boyutla();
       this.son = performance.now(); this.calisiyor = false; this.uyan();
     }
@@ -252,10 +255,11 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
     /* ---------- kurulum ---------- */
     program(v, f) {
       const gl = this.gl, p = gl.createProgram();
-      for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-      const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
-      return { p, u };
+      for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); p.golge ??= []; p.golge.push(h); }
+      gl.linkProgram(p); const r = { p, denetle: () => r.u };
+      // Durum ilk gerekince sorulur: sormak o programın derlenmesini bekletir, hepsi önce istenince sürücü yan yana derler
+      Object.defineProperty(r, 'u', { configurable: true, enumerable: true, get: () => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(p.golge.map((h) => gl.getShaderInfoLog(h)).filter(Boolean).join(' ') || gl.getProgramInfoLog(p) || 'program'); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } Object.defineProperty(r, 'u', { value: u, enumerable: true }); return u; } });
+      (this.derlenen ??= []).push(r); return r;
     }
     doku() { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
     dokuYukle(t, tuval, ters = false, mip = false) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, ters); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tuval); if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }
@@ -337,7 +341,7 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
 
     /* ---------- yerleşim ---------- */
     boyutla(sessiz) {
-      const gl = this.gl, r = Math.min(this.tam ? 3 : this.enR || 3, g.devicePixelRatio || 1), en = this.tuval.clientWidth || 360, boy = this.tuval.clientHeight || 640;
+      const gl = this.gl, r = Math.min(this.tavan ?? 2.5, this.tam ? 3 : this.enR || 3, g.devicePixelRatio || 1), en = this.tuval.clientWidth || 360, boy = this.tuval.clientHeight || 640;
       this.r = r; this.en = en; this.boy = boy; const W = Math.round(en * r), H = Math.round(boy * r);
       if (this.W === W && this.H === H) return;
       this.W = this.tuval.width = W; this.H = this.tuval.height = H;
@@ -393,6 +397,12 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       this.etiketYaz(ad); this.isikKur(isikSay); this.ilikHedef = this.ilikHesap(); this.ilik = this.ilikHedef; this.uyan();
     }
     isikKur(n) { const r = F.zar(n * 7 + 3); this.isiklar = Array.from({ length: Math.min(n, 14) }, () => ({ a: r() * 6.28, u: 0.25 + r() * 0.5, y: 0.95 + r() * 0.75, f: r() * 6.28, h: 0.2 + r() * 0.3 })); }
+    /** Kavanoza hafifçe vurunca üstteki kâğıtlar kıpırdar. x: dokunulan yan (-1..1) */
+    kipirdat(x = 0) {
+      this.bocekUrk?.(x, 1); if (this.sakinHareket || !this.yigin.b.length) return; this.yigin.uyan(); const r = Math.random, h = 1 / 120;
+      for (const b of this.yigin.b) { if (b.dur) continue; const g = 0.45 + 0.55 * r(), vx = (-x * 0.5 + (r() - 0.5) * 0.5) * g, vy = (1.25 + r() * 0.6) * g, vz = (r() - 0.5) * 0.5 * g, d = (r() - 0.5) * 2.4; for (let i = 0; i < b.x.length; i += 3) { b.p[i] -= vx * h; b.p[i + 1] -= (vy + d * (b.x[i] - b.c[0])) * h; b.p[i + 2] -= vz * h; } }
+      this.uyan();
+    }
     /** İçerideki ışık dilek biriktikçe büyür */
     ilikHesap() { const n = this.yigin.b.length; return n ? 0.34 + 0.66 * (1 - Math.exp(-n / 17)) : 0.1; }
     etiketYaz(ad) {
@@ -421,29 +431,55 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
     uyan() { this.dokunuldu = performance.now(); if (this.durdu) return; if (this.tam) { this.tam = false; this.boyutla(true); } if (!this.calisiyor) { this.calisiyor = true; this.son = performance.now(); requestAnimationFrame(this.kare); } this.bekle = 0; }
     /** Süreli iş: fn(0..1). Söz bitince çözülür */
     oynat(sure, fn) { return new Promise((bitti) => { this.isler.push({ t: 0, sure, fn, bitti }); this.uyan(); }); }
+    /** Çizimin gerçekten bitmesini bekler, süreyi ms döner (tarayıcı çizimi sıraya koyar, ciz() hemen döner) */
+    sureli() { const a = performance.now(); this.ciz(); this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, this.birNokta ??= new Uint8Array(4)); return performance.now() - a; }
+    /**
+     * İlk karede bir kez, tuval görünmeden: beşte bir boyda çizip süreyi ölçer. Sıradan telefonda birkaç ms tutar. Orada bile
+     * 70 ms'yi aşan cihazda tam boy tek kare saniyeler sürüyor, sistem uygulamayı "yanıt vermiyor" diye kapatıyordu.
+     */
+    tart() {
+      this.tartildi = this.agir = true; const e = this.enR; this.enR = 0.5; this.boyutla(true); this.sureli(); const t = Math.min(this.sureli(), this.sureli()); // agir: arka plan da küçük pişsin
+      this.enR = e; if (t > 70) return this.hafifle(); this.agir = false; this.mekan.unut(); this.boyutla(true);
+    }
+    /** Hafif kip: küçük boy çizim, boşta duran sahne, kareler arasında nefes */
+    hafifle() { this.agir = true; this.enR = 0.8; this.tam = false; this.boyutla(true); }
     kare = (simdi) => {
       if (this.durdu) { this.calisiyor = false; return; }
-      const ham = (simdi - this.son) / 1000; let dt = Math.min(0.05, ham); this.son = simdi;
+      if (!this.tartildi && !g.__dene && this.vp) { this.tart(); this.son = simdi = performance.now(); }
+      // Sıradaki karenin saati, uzun süren ölçümden önce alınmış olabilir: süre eksiye düşerse ışık ve konum bozulur, resim kararır
+      const ham = Math.max(0, simdi - this.son) / 1000; let dt = Math.min(0.05, ham); this.son = simdi;
+      if (this.agir) { // hareket saatin gerisinde kalmasın: geçen süre küçük adımlarla işlenir
+        for (let k = Math.min(0.6, ham); k > 0.05; k -= 0.05) this.ilerlet(0.05);
+      } else if (!g.__dene && !this.tam && this.bekle < 3) { // açılışta hızlı ölçülüp sonradan tıkanan cihaz: üç kare üst üste ağırsa bir kare ölçülür
+        this.agirSay = ham > 0.4 && ham < 20 ? (this.agirSay || 0) + 1 : 0; if (this.agirSay >= 3) { this.agirSay = 0; if (this.sureli() > 350) this.hafifle(); this.son = performance.now(); }
+      }
       // Yavaş telefonda çözünürlük düşer, hareket akıcı kalır
-      if (!g.__dene && !this.tam && this.bekle < 2 && ham < 0.4) { this.ort = kar(this.ort || 0.016, ham, 0.06); if (this.ort > 0.03 && (this.enR || 3) > 1.2) { this.enR = Math.max(1.2, Math.min(this.enR || 3, this.r) - 0.5); try { localStorage.setItem('kavanoz.r', this.enR); } catch { /* depo yok */ } this.ort = 0.016; this.boyutla(true); } } if (g.__adim) dt = g.__adim; this.ilerlet(dt); this.ciz();
-      const hareketli = this.isler.length || this.mekan.surpriz?.hareketli || this.kitap?.hareketli || !this.yigin.uyku || this.kivilcim.length || Math.abs(this.kay - this.kayHedef) > 0.002 || Math.abs(this.kayHiz) > 0.01 || Math.abs(this.kapak - this.kapakHedef) > 0.002 || Math.abs(this.karart - this.karartHedef) > 0.004 || Math.abs(this.ilik - this.ilikHedef) > 0.004 || Math.abs(this.etiketHiz) > 0.01 || Math.abs(this.etiketSal) > 0.003 || this.yigin.b.some((b) => Math.abs(b.isi - b.isiHedef) > 0.01) || this.ucan || this.buguKirli;
+      if (!g.__dene && !this.agir && !this.tam && !this.mekan.firin && this.bekle < 2 && ham < 0.4) { this.ort = kar(this.ort || 0.016, ham, 0.06); if (this.ort > 0.03 && (this.enR || 3) > 1.2) { this.enR = Math.max(1.2, Math.min(this.enR || 3, this.r) - 0.5); try { localStorage.setItem('kavanoz.r', this.enR); } catch { /* depo yok */ } this.ort = 0.016; this.boyutla(true); } } if (g.__adim) dt = g.__adim; this.ilerlet(dt); if (this.agir) this.sureli(); else this.ciz();
+      const hareketli = this.isler.length || (this.mekan.firin && !this.kitap?.acik) || this.mekan.surpriz?.hareketli || this.kitap?.hareketli || !this.yigin.uyku || this.kivilcim.length || Math.abs(this.kay - this.kayHedef) > 0.002 || Math.abs(this.kayHiz) > 0.01 || Math.abs(this.kapak - this.kapakHedef) > 0.002 || Math.abs(this.karart - this.karartHedef) > 0.004 || Math.abs(this.ilik - this.ilikHedef) > 0.004 || Math.abs(this.etiketHiz) > 0.01 || Math.abs(this.etiketSal) > 0.003 || this.yigin.b.some((b) => Math.abs(b.isi - b.isiHedef) > 0.01) || this.ucan || this.buguKirli;
       const nefes = !this.sakinHareket; // mum ve damla
       if (!hareketli) this.etiketSal = this.etiketHiz = 0; // sallanınca hafif eğik duruşuna (3,7 derece) döner
       this.bekle = hareketli ? 0 : this.bekle + 1;
+      if (this.agir) { // durunca sahne de durur; sürerken her kare kadar ara verilir ki dokunuş ve geri tuşu işlensin
+        if (this.bekle < 3) { const a = performance.now() - simdi; setTimeout(() => requestAnimationFrame(this.kare), Math.max(30, Math.min(500, a))); } else this.calisiyor = false;
+        return;
+      }
       if (this.bekle < 3) requestAnimationFrame(this.kare);
       // Hareket bitince yavaş telefonda da tek kare tam netlikte çizilir
       else if (this.enR) { this.calisiyor = false; this.tam = true; this.boyutla(true); this.ciz(); }
-      // Mum ve damla kıpırtısı: ekran açık bırakılırsa önce seyrekleşir, iki dakika sonra durur (pil)
-      else if (nefes && !document.hidden && simdi - this.dokunuldu < 120000) setTimeout(() => requestAnimationFrame(this.kare), simdi - this.dokunuldu > 20000 ? 110 : 40);
+      // Mum, damla ve böcekler: ekran açık bırakılırsa böcekler konar, çizim önce seyrekleşir, iki dakika sonra durur (pil)
+      else if (nefes && !document.hidden && simdi - this.dokunuldu < 120000) setTimeout(() => requestAnimationFrame(this.kare), simdi - this.dokunuldu > 20000 ? 110 : this.bocekler?.length ? 16 : 40);
       else this.calisiyor = false;
     };
     ilerlet(dt) {
       this.t += dt; if (this.kitap?.acik) this.kitap.ilerlet(dt);
-      const bitmis = [];
+      this.bocekIlerlet?.(dt); const bitmis = [];
       for (const i of this.isler) { i.t += dt; const k = Math.min(1, i.t / i.sure); i.fn(k, dt); if (k >= 1) bitmis.push(i); }
       this.isler = this.isler.filter((i) => !bitmis.includes(i)); bitmis.forEach((i) => i.bitti());
       const y = (v, h, k) => v + (h - v) * (1 - Math.exp(-dt * k));
-      this.kapak = y(this.kapak, this.kapakHedef, 11); this.karart = y(this.karart, this.karartHedef, 7); this.ilikHedef = this.ilikHesap(); this.ilik = y(this.ilik, this.ilikHedef, 2.2);
+      this.kapak = y(this.kapak, this.kapakHedef, 11);
+      // mantarın sesi: çıkarken ve yerine otururken
+      if (!this.kapakAcik && this.kapakHedef && this.kapak > 0.12) { this.kapakAcik = true; this.ses?.('kavanoz-mantar'); } else if (this.kapakAcik && !this.kapakHedef && this.kapak < 0.06) { this.kapakAcik = false; this.ses?.('kavanoz-kapandi'); }
+      this.karart = y(this.karart, this.karartHedef, 7); this.ilikHedef = this.ilikHesap(); this.ilik = y(this.ilik, this.ilikHedef, 2.2);
       for (const b of this.yigin.b) b.isi = y(b.isi, b.isiHedef, 5);
       // kavanozun sürüklenmesi: yay
       const adim = Math.max(1, Math.min(this.yigin.b.length > 34 ? 2 : 4, Math.round(dt * 120)));
@@ -456,7 +492,7 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       for (const k of this.kivilcim) { k.t += dt; k.h[1] += k.kal * dt; for (let i = 0; i < 3; i++) { k.p[i] += k.h[i] * dt; k.h[i] *= 1 - dt * 1.4; } k.p[0] += Math.sin(k.t * 5 + k.f) * dt * 0.12; }
       this.kivilcim = this.kivilcim.filter((k) => k.t < k.omur);
     }
-    carpti(v, b) { this.etiketHiz += Math.min(0.5, v * 0.04) * (b.c[0] > 0 ? 1 : -1); if (b.yeni && v > 1.4 && !b.degdi) { b.degdi = true; this.degince?.(v); } }
+    carpti(v, b) { this.etiketHiz += Math.min(0.5, v * 0.04) * (b.c[0] > 0 ? 1 : -1); if (b.yeni && v > 1.4 && !b.degdi) { b.degdi = true; this.ses?.('kavanoz-cam'); this.degince?.(v); } }
 
     /* ---------- buğu ---------- */
     /** (x, y) kavanoz yüzünde: x -1..1, y dünya boyu; r yarıçap */
@@ -478,21 +514,26 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       const a = [[0, 0.3], [0.25, 0.54], [0.5, 0.78], [0.73, 1]].map(([b, s]) => { const t = sinir((k - b) / (s - b)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; });
       return a;
     }
-    /** Yaz, katla, kavanoza koy */
+    /** Katlarken üç ayrı hareket: alt, üst, sonra iki yan tek harekette. Biri bitmeden öteki başlamaz */
+    katlaAci(k) { return [[0, 0.25], [0.325, 0.575], [0.65, 0.9], [0.72, 1]].map(([b, s]) => { const t = sinir((k - b) / (s - b)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }); }
+    /** Kat sesleri hareketin kendi bitişlerinden (KAT_BITIS) çıkar: süre ya da katlar değişse de bastırma, kat otururken duyulur */
+    katSesi(sure) { const an = KAT_BITIS.map((b) => b - KAT_ONCE / sure); let kat = 0; return (k) => { if (kat < an.length && k >= an[kat]) this.ses?.(`kavanoz-kat-${++kat}`); }; }
+    /** Yaz, katla, kavanoza koy. Sıra kesin: kâğıt katlanıp biter, mantar açılır, kâğıt düşüp değer, mantar kapanır */
     async katlaVeAt(kutu, tuval, kagit) {
       this.yaziVer(tuval); const bas = this.kagitYeri(kutu); const hal = F.HALLER[kagit.hal ?? 0]; const u = this.kagitKoy([0, 0, 0, 0], bas, { ton: kagit.ton, hal: kagit.hal ?? 0 });
       const egik = F.qcarp(bas.q, F.qcarp(F.qeksen(1, 0, 0, -0.62), F.qeksen(0, 0, 1, 0.13)));
       const [ax, ay] = [kutu.left + kutu.width / 2, kutu.top + kutu.height / 2]; const orta = this.dunya(kar(ax, this.cx, 0.6), Math.max(ay, 150), 8.8);
       this.karartHedef = 0.62;
-      await this.oynat(2.05, (k) => {
+      const sure = 1.66, katSesi = this.katSesi(sure);
+      await this.oynat(sure, (k) => {
+        katSesi(k);
         const e = yumusak(sinir(k / 0.4)), z = yumusak(sinir((k - 0.35) / 0.65));
-        u.acilar = this.katAci(k).map((v, i) => v * hal[i]);
+        u.acilar = this.katlaAci(k).map((v, i) => v * hal[i]);
         u.q = F.qara(bas.q, egik, e); u.c = bas.c.map((v, i) => kar(v, orta[i], z)); u.s = bas.s * kar(1, 0.9, e) * kar(1, 0.82, z);
         // her katın sonunda parmakla bastırılmış gibi kısa bir çökme
-        const bas4 = [0.3, 0.54, 0.78, 1].reduce((m, s) => Math.max(m, Math.exp(-Math.pow((k - s) * 26, 2))), 0); u.s *= 1 - 0.022 * bas4;
-        if (k > 0.72) this.kapakHedef = 1;
+        const bas4 = KAT_BITIS.reduce((m, s) => Math.max(m, Math.exp(-Math.pow((k - s) * 26, 2))), 0); u.s *= 1 - 0.022 * bas4;
       });
-      u.acilar = [...hal]; await this.icineAt(u, kagit);
+      u.acilar = [...hal]; await this.oynat(0.26, () => {}); this.kapakHedef = 1; await this.oynat(0.3, () => {}); await this.icineAt(u, kagit);
     }
     async icineAt(u, kagit) {
       this.karartHedef = 1; this.kapakHedef = 1;
@@ -504,8 +545,8 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       this.ucan = null;
       const r = Math.random; const b = this.yigin.ekle({ id: kagit.id, ton: kagit.ton, hal: kagit.hal ?? 0, isi: 0, isiHedef: 0, yeni: true, c: tepe.map((v, i) => (i === 0 ? v - this.kay : v)), q: u.q, hiz: [(r() - 0.5) * 1.1, -0.5, (r() - 0.5) * 0.8], don: [2.2 + r() * 2, (r() - 0.5) * 3, -2 - r() * 2] });
       this.yigin.uyan(); this.uyan();
-      setTimeout(() => { this.kapakHedef = 0; this.uyan(); }, 620);
-      await this.oynat(1.15, () => {}); b.yeni = false;
+      setTimeout(() => { this.kapakHedef = 0; this.uyan(); }, 950); // önce dibe değsin
+      await this.oynat(1.25, () => {}); b.yeni = false;
     }
     /** Karşı telefona gelen kâğıt: yukarıdan süzülür */
     async gelsin(kagit) {
@@ -517,7 +558,7 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
     }
     /** Kâğıdı kavanozdan çıkarır; acik ise ekrandaki kutuda açılır */
     async cikar(id, kutu, tuval) {
-      const b = this.kimlikVer(id); if (!b) return; if (tuval) this.yaziVer(tuval);
+      const b = this.kimlikVer(id); if (!b) return; if (tuval) this.yaziVer(tuval); this.bocekGit?.(id, b);
       this.kapakHedef = 1; await this.oynat(0.3, () => {});
       this.yigin.cikar(b); const hal = F.HALLER[b.hal]; const m0 = [b.c[0] + this.kay, b.c[1], b.c[2]], q0 = b.q;
       const u = this.kagitKoy([...hal], { c: m0, q: q0, s: PAKET_OLCEK }, { ton: b.ton, hal: b.hal, isi: b.isi, icerde: true, yazi: !!tuval });
@@ -551,6 +592,8 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
     /* ---------- çizim ---------- */
     ornekYaz(m, renk, a, e0, e1) { const d = new Float32Array(22); d.set(m); d.set(renk, 16); d[19] = a; d[20] = e0; d[21] = e1; const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.tek); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); }
     ciz() {
+      // Kavanozda 2,5 kat yeter (arka planı da o netlikte): 3 kat ekranda her karede üçte bir daha az nokta çizilir. Kitabın yazısı tam netlikte kalır
+      const tavan = this.kitap?.acik ? 3 : 2.5; if (tavan !== (this.tavan ?? 2.5)) { this.tavan = tavan; this.boyutla(true); }
       if (this.kitap?.acik) return this.kitap.ciz(); const gl = this.gl, { pr } = this; if (!this.vp) return;
       const kayX = this.kay + (this.gecis || 0), yat = -this.kay * 0.1; const s = Math.sin(yat), c = Math.cos(yat);
       const J = new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, kayX, 0, 0, 1]);
@@ -571,8 +614,8 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       gl.depthMask(true); gl.disable(gl.BLEND);
       // yığın
       gl.useProgram(pr.kagit.p); u = pr.kagit.u; gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniform3fv(u.goz, this.goz); gl.uniform3fv(u.isik, ISIK); gl.uniform1f(u.yaziVar, 1); gl.uniform1f(u.yanma, 0); gl.uniform1f(u.ilik, il * par); gl.uniform1f(u.kayik, kayX); gl.uniform1f(u.yakin, 0); gl.uniform1f(u.kapanan, 0); gl.uniform1f(u.gecis, 0); gl.uniform1i(u.yazi2, 0); gl.uniform1f(u.solma, 1); gl.uniform4f(u.izler, 1, 1, 1, 1); gl.uniform1i(u.yazi, 0); gl.uniform1i(u.grain, 3); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.karaDoku);
-      const gr = [[], [], []]; for (const b of this.yigin.b) gr[b.hal].push(b); const hepsi = new Float32Array(this.yigin.b.length * 22); let o = 0; const bas = [];
-      gr.forEach((l, h) => { bas[h] = o; for (const b of l) { hepsi.set(carp(J, donustur(b.c, b.q, PAKET_OLCEK)), o * 22); const t = TONLAR[b.ton]; hepsi.set([t[0] * par, t[1] * par, t[2] * par, 1, b.ortu, Math.max(b.isi * nabiz, oda * (0.62 + 0.10 * Math.sin(this.t * 1.1 + o * 1.7)))], o * 22 + 16); o++; } });
+      const gr = [[], [], []]; for (const b of this.yigin.b) gr[b.hal].push(b); const hepsi = new Float32Array(this.yigin.b.length * 22), isik = !!this.bocekler?.length; let o = 0; const bas = [];
+      gr.forEach((l, h) => { bas[h] = o; for (const b of l) { hepsi.set(carp(J, donustur(b.c, b.q, PAKET_OLCEK)), o * 22); const t = TONLAR[b.ton]; hepsi.set([t[0] * par, t[1] * par, t[2] * par, 1, b.ortu, Math.max(b.isi * nabiz, isik ? this.bocekIsik(b.c) * par : 0, oda * (0.62 + 0.10 * Math.sin(this.t * 1.1 + o * 1.7)))], o * 22 + 16); o++; } });
       gl.bindBuffer(gl.ARRAY_BUFFER, this.ornek); gl.bufferData(gl.ARRAY_BUFFER, hepsi, gl.DYNAMIC_DRAW);
       gr.forEach((l, h) => { if (!l.length) return; const p = this.paketler[h]; gl.bindVertexArray(p.vao); this.ornekBagla(this.ornek, bas[h] * 88); gl.uniform3fv(u.orta, p.orta); gl.drawElementsInstanced(gl.TRIANGLES, this.indisSay, gl.UNSIGNED_SHORT, 0, l.length); });
       if (this.ucan?.icerde) this.ucanCiz();
@@ -582,6 +625,7 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
       gl.useProgram(pr.mantar.p); u = pr.mantar.u; gl.uniform1i(u.grain, 3); gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniformMatrix4fv(u.model, false, M); gl.uniform3fv(u.goz, this.goz); gl.uniform3fv(u.isik, ISIK); gl.uniform1f(u.parlak, par); gl.uniform1f(u.ilik, il); gl.bindVertexArray(this.mantarAg.vao); gl.drawElements(gl.TRIANGLES, this.mantarAg.say, gl.UNSIGNED_SHORT, 0);
       // içerideki ışıklar: gerçekleşen dilekler
       const n = []; for (const i of this.isiklar) { const w = this.t * i.h, y = i.y + Math.sin(w * 1.7 + i.f) * 0.1; n.push(kayX + Math.cos(i.a + w) * i.u, y, Math.sin(i.a + w) * i.u, 0.3, 1, 0.68, 0.32, (0.55 + 0.35 * Math.sin(this.t * 1.6 + i.f)) * par); } this.noktalar(n);
+      this.bocekCiz?.(false, kayX, par);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.fbo2); gl.blitFramebuffer(0, 0, this.W, this.H, 0, 0, this.W, this.H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindTexture(gl.TEXTURE_2D, this.sahneDoku);
       if (this.buguVar) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -603,7 +647,7 @@ precision highp float; in vec4 R; out vec4 o; void main(){float d=length(gl_Poin
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, this.sahneDoku); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         const h = pr.hava; gl.useProgram(h.p); gl.uniform1i(h.u.arka, 0); gl.uniform2f(h.u.boy, this.W, this.H); gl.uniform1f(h.u.olcek, this.ppu * this.r); gl.uniform1f(h.u.guc, 0.5); gl.bindVertexArray(this.bos); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
       }
-      const kv = []; for (const k of this.kivilcim) { const y = k.t / k.omur; kv.push(k.p[0], k.p[1], k.p[2], k.b * 1.6, 1, 0.7 - y * 0.2, 0.34 - y * 0.12, Math.sin(PI * Math.min(1, y * 1.15 + 0.12)) * 0.95); } this.noktalar(kv);
+      const kv = []; for (const k of this.kivilcim) { const y = k.t / k.omur; kv.push(k.p[0], k.p[1], k.p[2], k.b * 1.6, 1, 0.7 - y * 0.2, 0.34 - y * 0.12, Math.sin(PI * Math.min(1, y * 1.15 + 0.12)) * 0.95); } this.noktalar(kv); this.bocekCiz?.(true, kayX, 1);
     }
     noktalar(d) { if (!d.length) return; const gl = this.gl, { p, u } = this.pr.nokta; gl.useProgram(p); gl.uniformMatrix4fv(u.vp, false, this.vp); gl.uniform1f(u.olcek, this.ppu * this.r); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.noktaV); gl.bindBuffer(gl.ARRAY_BUFFER, this.noktaT); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, d.length / 8); gl.depthMask(true); gl.disable(gl.BLEND); }
     ucanCiz() {
